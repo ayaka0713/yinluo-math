@@ -530,9 +530,8 @@
     let currentTab = "mon";
     let timerInterval = null;
 
-    const dayStates = {};
-    ["mon", "tue", "wed", "thu"].forEach((dayKey) => {
-      dayStates[dayKey] = {
+    function createDayState(dayKey) {
+      return {
         phase: "setup", // setup | active | summary | retry | final
         estMinutes: WEEK_DATA[dayKey].defaultMinutes,
         elapsedSeconds: 0,
@@ -552,10 +551,17 @@
         retryChecked: false,
         retryScore: 0,
         syncState: "idle", // idle | syncing | success | failed
-        syncPayload: null,
+        syncPayloads: null,
         syncError: "",
-        syncDuplicate: false
+        syncDuplicate: false,
+        syncSentCount: 0,
+        syncTotalCount: 0
       };
+    }
+
+    const dayStates = {};
+    ["mon", "tue", "wed", "thu"].forEach((dayKey) => {
+      dayStates[dayKey] = createDayState(dayKey);
     });
 
     // 自動偵測視窗切換（防分心）
@@ -847,77 +853,189 @@
       return opt ? `${key}. ${opt.text}` : String(key);
     }
 
-    function buildActivityPayload(dayKey) {
+    function truncateText(text, maxLength) {
+      const value = String(text || "").replace(/\s+/g, " ").trim();
+      return value.length > maxLength ? `${value.slice(0, maxLength - 1)}…` : value;
+    }
+
+    // 每題錯題獨立一筆 recordActivity，避免多題 question/explanation 塞進同一個
+    // JSONP GET URL 過長而整筆失敗。只有第一筆帶實際耗時與 autoCheck，
+    // 後續錯題 duration=0、autoCheck=false，避免耗時被重複累加。
+    function buildActivityPayloads(dayKey) {
       const st = dayStates[dayKey];
       const dayInfo = WEEK_DATA[dayKey];
       const totalQ = dayInfo.questions.length;
       const nowParts = taipeiNowParts(new Date());
       const minutes = Math.max(1, Math.ceil(st.elapsedSeconds / 60));
-      const wrongItems = st.wrongIndices.map((idx) => {
+      // 同一天同一 dayKey 穩定：重試時已寫入的筆數會由後台以 recordId 判 duplicate。
+      const baseRecordId = `math-pig|${nowParts.date}|${dayKey}|${dayInfo.sheetTitle}`;
+      const common = {
+        date: nowParts.date,
+        subject: "數學",
+        activityLabel: dayInfo.sheetTitle,
+        taskId: "pig_math_done",
+        firstScore: `${st.firstScore}/${totalQ}`,
+        completedAt: nowParts.time
+      };
+      const firstPayloadFields = {
+        answeredCount: totalQ,
+        totalCount: totalQ,
+        correctCount: Number(st.firstScore),
+        score: `${st.firstScore}/${totalQ}`,
+        retryScore: `${st.retryScore}/${totalQ}`,
+        minutes: minutes,
+        durationMinutes: minutes,
+        autoCheck: true,
+        distractCount: Number(st.distractCount),
+        estMinutes: Number(st.estMinutes),
+        note: truncateText(
+          `初測 ${st.firstScore}/${totalQ}，覆盤 ${st.retryScore}/${totalQ}；預估 ${st.estMinutes} 分，實耗 ${formatTime(st.elapsedSeconds)}；分心 ${st.distractCount} 次；錯題 ${st.wrongIndices.length} 題`,
+          100
+        )
+      };
+
+      if (!st.wrongIndices.length) {
+        return [{ ...common, ...firstPayloadFields, recordId: baseRecordId, wrongItems: [] }];
+      }
+
+      return st.wrongIndices.map((idx, wrongPos) => {
         const q = dayInfo.questions[idx];
         const qSt = st.qStates[idx];
         const exp = q.explanation || {};
         const explanation = [exp.keyCondition, exp.formulaSteps, exp.trapWarning]
           .filter(Boolean).join(" ");
-        return {
+        const wrongItem = {
           id: q.id,
-          source: dayInfo.sheetTitle,
-          concept: q.concept,
-          question: q.prompt || q.shortSummary || q.concept,
-          userAnswer: optionLabel(q, qSt.selected),
-          correctAnswer: optionLabel(q, q.answer),
+          source: dayInfo.title,
+          concept: truncateText(q.concept, 40),
+          question: truncateText(q.shortSummary || q.concept || q.prompt, 80),
+          userAnswer: truncateText(optionLabel(q, qSt.selected), 60),
+          correctAnswer: truncateText(optionLabel(q, q.answer), 60),
           errorType: qSt.hintLevel >= 2
-            ? "提示2後仍錯（觀念待確認）"
+            ? "提示2後仍錯"
             : qSt.hintLevel === 1
-              ? "提示1後仍錯（觀念或計算待確認）"
+              ? "提示1後仍錯"
               : "觀念或計算待確認",
-          explanation: explanation
+          explanation: truncateText(explanation, 180)
+        };
+        if (wrongPos === 0) {
+          return {
+            ...common,
+            ...firstPayloadFields,
+            recordId: `${baseRecordId}#1`,
+            wrongItems: [wrongItem]
+          };
+        }
+        return {
+          ...common,
+          recordId: `${baseRecordId}#${wrongPos + 1}`,
+          minutes: 0,
+          durationMinutes: 0,
+          autoCheck: false,
+          wrongItems: [wrongItem],
+          note: `錯題 ${wrongPos + 1}/${st.wrongIndices.length}`
         };
       });
-      return {
-        // 同一天同一 dayKey 穩定：重試/重做不重複寫入，後台 duplicate/alreadyRecorded 視為成功。
-        recordId: `math-pig|${nowParts.date}|${dayKey}|${dayInfo.sheetTitle}`,
-        date: nowParts.date,
-        subject: "數學",
-        activity: "數學豬探長",
-        activityId: "math-pig",
-        activityLabel: dayInfo.sheetTitle,
-        taskId: "pig_math_done",
-        title: dayInfo.sheetTitle,
-        answeredCount: totalQ,
-        totalCount: totalQ,
-        correctCount: Number(st.firstScore),
-        score: `${st.firstScore}/${totalQ}`,
-        firstScore: `${st.firstScore}/${totalQ}`,
-        retryScore: `${st.retryScore}/${totalQ}`,
-        minutes: minutes,
-        durationMinutes: minutes,
-        completedAt: nowParts.time,
-        distractCount: Number(st.distractCount),
-        estMinutes: Number(st.estMinutes),
-        wrongItems: wrongItems,
-        note: `數學豬探長 ${dayInfo.title}；初測 ${st.firstScore}/${totalQ}，覆盤 ${st.retryScore}/${totalQ}；預估 ${st.estMinutes} 分，實耗 ${formatTime(st.elapsedSeconds)}；分心 ${st.distractCount} 次；錯題 ${wrongItems.length} 題`
-      };
     }
 
-    // 初測全對或覆盤結束（phase=final）時才呼叫。失敗保留同一 payload（含 recordId）供重試。
+    const PENDING_SYNC_STORAGE_PREFIX = "yinluo-math-pending-sync-v1:";
+
+    function pendingSyncStorageKey(dayKey) {
+      return `${PENDING_SYNC_STORAGE_PREFIX}${dayKey}`;
+    }
+
+    function savePendingSync(dayKey) {
+      const st = dayStates[dayKey];
+      if (!st.syncPayloads || !st.syncPayloads.length) return;
+      try {
+        localStorage.setItem(pendingSyncStorageKey(dayKey), JSON.stringify({
+          version: 1,
+          dayKey: dayKey,
+          savedAt: new Date().toISOString(),
+          payloads: st.syncPayloads,
+          snapshot: {
+            estMinutes: st.estMinutes,
+            elapsedSeconds: st.elapsedSeconds,
+            distractCount: st.distractCount,
+            firstScore: st.firstScore,
+            retryScore: st.retryScore,
+            wrongIndices: st.wrongIndices
+          }
+        }));
+      } catch (e) {
+        // localStorage 不可用時仍可靠記憶體中的 payloads 重試，不阻斷答題流程。
+      }
+    }
+
+    function clearPendingSync(dayKey) {
+      try { localStorage.removeItem(pendingSyncStorageKey(dayKey)); } catch (e) {}
+    }
+
+    // 重新整理後若有未確認同步的戰報，回到 final 畫面並保留重新同步按鈕。
+    function restorePendingSyncs() {
+      ["mon", "tue", "wed", "thu"].forEach((dayKey) => {
+        let saved = null;
+        try {
+          const raw = localStorage.getItem(pendingSyncStorageKey(dayKey));
+          if (raw) saved = JSON.parse(raw);
+        } catch (e) {}
+        if (!saved || !Array.isArray(saved.payloads) || !saved.payloads.length) return;
+        const st = dayStates[dayKey];
+        const snapshot = saved.snapshot || {};
+        st.phase = "final";
+        st.estMinutes = Number(snapshot.estMinutes || st.estMinutes);
+        st.elapsedSeconds = Number(snapshot.elapsedSeconds || 0);
+        st.distractCount = Number(snapshot.distractCount || 0);
+        st.firstScore = Number(snapshot.firstScore || 0);
+        st.retryScore = Number(snapshot.retryScore || st.firstScore);
+        st.wrongIndices = Array.isArray(snapshot.wrongIndices) ? snapshot.wrongIndices : [];
+        st.syncPayloads = saved.payloads;
+        st.syncState = "failed";
+        st.syncError = "重新整理後尚待重新同步";
+        st.syncSentCount = 0;
+        st.syncTotalCount = saved.payloads.length;
+      });
+    }
+
+    function discardPendingSyncAndRestart(dayKey) {
+      if (!window.confirm("確定要放棄尚未同步的戰報並重新開始嗎？已寫入後台的紀錄不會被刪除。")) return;
+      clearPendingSync(dayKey);
+      dayStates[dayKey] = createDayState(dayKey);
+      renderInteractiveDay(dayKey);
+      updateHud();
+    }
+
+    // 初測全對或覆盤結束（phase=final）時才呼叫。逐筆送出；任一筆失敗就停下並顯示失敗，
+    // 重試時全部重送，已成功筆會因相同 recordId 被後台判 duplicate 而不重複寫入。
     async function sendReportToGoogleSheet(dayKey) {
       const st = dayStates[dayKey];
       if (st.syncState === "syncing" || st.syncState === "success") return;
-      if (!st.syncPayload) st.syncPayload = buildActivityPayload(dayKey);
+      if (!st.syncPayloads || !st.syncPayloads.length) {
+        st.syncPayloads = buildActivityPayloads(dayKey);
+      }
+      savePendingSync(dayKey);
       st.syncState = "syncing";
       st.syncError = "";
+      st.syncDuplicate = false;
+      st.syncSentCount = 0;
+      st.syncTotalCount = st.syncPayloads.length;
       if (currentTab === dayKey && st.phase === "final") renderInteractiveDay(dayKey);
       try {
-        const response = await gasJsonp("recordActivity", st.syncPayload);
-        if (!response.recorded && !response.duplicate && !response.alreadyRecorded) {
-          throw new Error("後台未確認完成紀錄");
+        for (const payload of st.syncPayloads) {
+          const response = await gasJsonp("recordActivity", payload);
+          if (!response.recorded && !response.duplicate && !response.alreadyRecorded) {
+            throw new Error("後台未確認完成紀錄");
+          }
+          if (response.duplicate || response.alreadyRecorded) st.syncDuplicate = true;
+          st.syncSentCount += 1;
+          if (currentTab === dayKey && st.phase === "final") renderInteractiveDay(dayKey);
         }
         st.syncState = "success";
-        st.syncDuplicate = !!(response.duplicate || response.alreadyRecorded);
+        clearPendingSync(dayKey);
       } catch (err) {
         st.syncState = "failed";
         st.syncError = (err && err.message) || "連線異常";
+        savePendingSync(dayKey);
       }
       if (currentTab === dayKey && st.phase === "final") renderInteractiveDay(dayKey);
     }
@@ -1217,11 +1335,12 @@
               ${st.syncDuplicate ? "✅ 已同步（後台已有同一筆，未重複記錄），數學互動已自動勾選" : "✅ 已同步到戰情表，數學互動已自動勾選"}
             </div>` : st.syncState === "failed" ? `
             <div class="mt-4 p-4 rounded-2xl bg-rose-50 border-2 border-rose-500 text-rose-900 font-black text-center text-sm sm:text-base">
-              ❌ 同步失敗：${st.syncError || "連線異常"}（尚未寫入戰情表，也還沒自動勾選）
+              ❌ 同步失敗：${st.syncError || "連線異常"}（已確認 ${st.syncSentCount || 0}/${st.syncTotalCount || (st.syncPayloads ? st.syncPayloads.length : 0)} 筆；重新同步不會重複寫入）
               <button onclick="retrySyncReport('${dayKey}')" class="mt-3 block w-full py-3 px-5 rounded-2xl bg-rose-600 hover:bg-rose-500 text-white text-base font-black shadow-lg">🔄 重新同步</button>
+              <button onclick="discardPendingSyncAndRestart('${dayKey}')" class="mt-2 block w-full py-2 px-5 rounded-2xl bg-white hover:bg-rose-100 text-rose-700 text-sm font-bold border border-rose-300">放棄待同步並重新開始</button>
             </div>` : `
             <div class="mt-4 p-4 rounded-2xl bg-sky-50 border-2 border-sky-400 text-sky-950 font-black text-center text-sm sm:text-base">
-              ⏳ 正在同步戰報到戰情表…
+              ⏳ 正在同步戰報到戰情表…（${st.syncSentCount || 0}/${st.syncTotalCount || (st.syncPayloads ? st.syncPayloads.length : 0)} 筆）
             </div>`}
             ${burpeeAlert}
             <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 my-5 text-center">
@@ -1239,6 +1358,7 @@
     }
 
     window.addEventListener("DOMContentLoaded", () => {
+      restorePendingSyncs();
       switchDayTab("mon");
     });
   </script>
