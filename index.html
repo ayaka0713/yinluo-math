@@ -183,11 +183,31 @@
       </defs>
     `;
 
+    const FALLBACK_HINTS = {
+      "m25-mon-3": ["先把公升和毫升都換成分公升，再相加。", "2.4公升=24分公升，350毫升=3.5分公升。"],
+      "m25-tue-3": ["摺好後長和寬各減兩個5公分，高就是5公分。", "先算20x10x5立方公分，再換成公升。"],
+      "m25-wed-4": ["先算容器還能裝多少空間，再加上溢出的水。", "7200-6000=1200，再加溢出的400。"],
+      "m25-thu-3": ["階梯容器分兩段：下層裝滿，上層只算超過的部分。", "下層480立方公分，上層水深是6-4=2公分。"],
+      "mon-3": ["兩塊斜線割補後，和等腰直角三角形的面積有關。", "先算三角形面積，再想斜線占它的幾分之幾。"],
+      "tue-3": ["先分清直徑與半徑，再算剩餘扇形占幾分之幾圓。", "扇形面積=半徑x半徑x3.14x(圓心角÷360)。"],
+      "wed-3": ["三個頂點的扇形拼起來，圓心角合計是多少？", "正三角形內角和180度，三個扇形拼成半圓。"],
+      "wed-4": ["先找正方形邊長和每個圓直徑的關係。", "縫隙面積=正方形面積-4個圓的總面積。"],
+      "thu-1": ["逆推先把扇形面積除以3.14和半徑的平方。", "圓心角=扇形面積÷(半徑x半徑x3.14)x360。"],
+      "thu-3": ["分三步接力：圓面積→圓周長→速率。", "每一步先寫公式，檢查單位再往下算。"]
+    };
+    function questionHints(qData) {
+      const fb = FALLBACK_HINTS[qData.id] || [];
+      return [qData.hint1 || fb[0] || qData.explanation.keyCondition,
+              qData.hint2 || fb[1] || "再檢查一次：題目問的量和單位是什麼？"];
+    }
+    // 提示模式：週一、週二引導日（可先開線索）；週三、週四獨立思考日（答錯才給線索再試）
+    function isIndependentDay(dayKey) { return /(wed|thu)$/.test(dayKey); }
+
     const WEEK_DATA = {
-      "m25mon": {"id": "m25mon", "title": "第25堂週一・單位換算排雷", "sheetTitle": "數學第25堂週一-容積單位換算排雷", "subtitle": "先圈關鍵詞：問的是毫升、分公升、公升還是立方公尺？單位檢核是本週第一關！", "defaultMinutes": 15, "caseLabel": "CASE FILE 25・容積與容器水深", "unitNote": "先統一單位再計算，最後檢查答案單位", "questions": [{"id": "m25-mon-1", "concept": "容積換算公升", "shortSummary": "內部20x15x10cm紙盒容積幾公升", "hasHints": true, "prompt": "一個紙盒內部的長、寬、高分別是20公分、15公分、10公分。請圈出關鍵詞「容積」和「公升」，算出它的容積是多少公升？", "options": [{"key": "A", "text": "0.3公升"}, {"key": "B", "text": "3公升"}, {"key": "C", "text": "30公升"}, {"key": "D", "text": "300公升"}], "answer": "B", "explanation": {"keyCondition": "容積用內部尺寸計算：長x寬x高；1000立方公分=1公升。", "formulaSteps": "①容積：20x15x10=3000（立方公分）。\n②換算：3000÷1000=3（公升）。", "trapWarning": "單位檢核：3000立方公分=3000毫升=3公升，不要寫成30公升。"}, "hint1": "先算容積是幾立方公分，再想1000立方公分等於幾公升。", "hint2": "容積=20x15x10=3000立方公分；3000÷1000=3公升。"}, {"id": "m25-mon-2", "concept": "毫升換算立方公尺小數位", "shortSummary": "80500毫升等於幾立方公尺", "hasHints": true, "prompt": "80500毫升等於多少立方公尺？請先標出關鍵條件「1立方公尺=1000000毫升」，再計算。", "options": [{"key": "A", "text": "0.00805立方公尺"}, {"key": "B", "text": "0.805立方公尺"}, {"key": "C", "text": "0.0805立方公尺"}, {"key": "D", "text": "8.05立方公尺"}], "answer": "C", "explanation": {"keyCondition": "1立方公尺=1000公升=1000000毫升。", "formulaSteps": "80500÷1000000=0.0805（立方公尺）。", "trapWarning": "這是練習卷容易錯的小數位：除以1000000要移6位，不是5位。"}, "hint1": "先記住1立方公尺等於幾毫升，再決定小數點往左移幾位。", "hint2": "1立方公尺=1000000毫升，所以80500÷1000000，小數點往左移6位。"}, {"id": "m25-mon-3", "concept": "公升毫升換算分公升", "shortSummary": "2.4公升加350毫升等於幾分公升", "hasHints": false, "prompt": "2.4公升＋350毫升＝多少【分公升】？請先把兩個量都換成分公升再相加，並檢查答案單位。", "options": [{"key": "A", "text": "5.9分公升"}, {"key": "B", "text": "59分公升"}, {"key": "C", "text": "275分公升"}, {"key": "D", "text": "27.5分公升"}], "answer": "D", "explanation": {"keyCondition": "1公升=10分公升；100毫升=1分公升。", "formulaSteps": "①2.4公升=24分公升。\n②350毫升=3.5分公升。\n③24＋3.5=27.5（分公升）。", "trapWarning": "不要把2.4和350直接相加；先統一單位，答案是分公升不是毫升。"}}]},
-      "m25tue": {"id": "m25tue", "title": "第25堂週二・內部尺寸與厚度", "sheetTitle": "數學第25堂週二-容積內部尺寸與厚度", "subtitle": "有蓋減兩次、無蓋高只減一次！先標出內部的長、寬、高再乘。", "defaultMinutes": 15, "caseLabel": "CASE FILE 25・容積與容器水深", "unitNote": "先算內部尺寸，再算容積並換算單位", "questions": [{"id": "m25-tue-1", "concept": "無蓋容器厚度", "shortSummary": "無蓋外32x22x16厚1容積幾公升", "hasHints": true, "prompt": "一個無蓋長方體容器，外面長32公分、寬22公分、高16公分，厚度1公分。請圈出「無蓋」和「厚度」，算出容積是多少公升？", "options": [{"key": "A", "text": "9公升"}, {"key": "B", "text": "11.264公升"}, {"key": "C", "text": "8.4公升"}, {"key": "D", "text": "90公升"}], "answer": "A", "explanation": {"keyCondition": "無蓋：內長=外長-2d、內寬=外寬-2d、內高=外高-d。", "formulaSteps": "①內部尺寸：長32-2=30、寬22-2=20、高16-1=15（公分）。\n②容積：30x20x15=9000立方公分=9公升。", "trapWarning": "無蓋沒有上蓋，所以高只減1次厚度；減2次會變成8.4公升，是陷阱選項。"}, "hint1": "無蓋容器：長和寬各減2個厚度，高只減1個厚度。", "hint2": "內部=30x20x15，先算立方公分再換公升。"}, {"id": "m25-tue-2", "concept": "有蓋正方體厚度", "shortSummary": "有蓋正方體外邊31厚0.5容積幾公升", "hasHints": true, "prompt": "一個有蓋正方體木箱，從外面量每邊長31公分，木板厚度都是0.5公分。容積是多少公升？", "options": [{"key": "A", "text": "29.791公升"}, {"key": "B", "text": "2.7公升"}, {"key": "C", "text": "27公升"}, {"key": "D", "text": "270公升"}], "answer": "C", "explanation": {"keyCondition": "有蓋：內邊長=外邊長-2x厚度。", "formulaSteps": "①內邊長：31-0.5x2=30（公分）。\n②容積：30x30x30=27000立方公分=27公升。", "trapWarning": "有蓋上下都有木板，高也要減2次；和無蓋只減1次不一樣。"}, "hint1": "有蓋正方體：每一邊都要減2個厚度。", "hint2": "內邊長=31-0.5x2=30公分，再算30x30x30。"}, {"id": "m25-tue-3", "concept": "摺無蓋紙盒", "shortSummary": "30x20紙剪5公分角摺盒容積幾公升", "hasHints": false, "prompt": "一張長30公分、寬20公分的長方形厚紙，四個角各裁去邊長5公分的正方形，摺成無蓋長方體紙盒。請先標出摺好後的長、寬、高，容積是多少公升？", "options": [{"key": "A", "text": "3公升"}, {"key": "B", "text": "1公升"}, {"key": "C", "text": "0.5公升"}, {"key": "D", "text": "10公升"}], "answer": "B", "explanation": {"keyCondition": "摺好後：長=30-5x2、寬=20-5x2、高=5。", "formulaSteps": "①長20、寬10、高5（公分）。\n②容積：20x10x5=1000立方公分=1公升。", "trapWarning": "長和寬兩邊各被裁掉一個5公分，所以都要減2次；高就是裁去的邊長5公分。"}}]},
-      "m25wed": {"id": "m25wed", "title": "第25堂週三・水深與排開體積", "sheetTitle": "數學第25堂週三-容器水深與排開體積", "subtitle": "核心公式只有一條：底面積x水深=水量。放入物體，水面上升的部分就是物體體積。", "defaultMinutes": 15, "caseLabel": "CASE FILE 25・容積與容器水深", "unitNote": "底面積x水深=水量；先統一單位", "questions": [{"id": "m25-wed-1", "concept": "水量求水深", "shortSummary": "1800cc倒入30x20容器水深幾公分", "hasHints": true, "prompt": "一瓶1800c.c.的果汁，倒入內部長30公分、寬20公分的長方體容器，水深是多少公分？", "options": [{"key": "A", "text": "30公分"}, {"key": "B", "text": "0.3公分"}, {"key": "C", "text": "3公分"}, {"key": "D", "text": "6公分"}], "answer": "C", "explanation": {"keyCondition": "水深=水量÷底面積；1c.c.=1毫升=1立方公分。", "formulaSteps": "①底面積：30x20=600（平方公分）。\n②水深：1800÷600=3（公分）。", "trapWarning": "容器高度是干擾條件時不要用；求水深只需要底面積和水量。"}, "hint1": "先算底面積，再用「水量÷底面積=水深」。", "hint2": "1800立方公分÷(30x20)，注意1c.c.=1立方公分。"}, {"id": "m25-wed-2", "concept": "石頭排開體積", "shortSummary": "底20x15水深4升到7石頭體積", "hasHints": true, "prompt": "長方體容器內部長20公分、寬15公分，原本水深4公分。放入一顆石頭完全沉入後，水深變成7公分。石頭體積是多少立方公分？", "options": [{"key": "A", "text": "2100立方公分"}, {"key": "B", "text": "900立方公分"}, {"key": "C", "text": "1200立方公分"}, {"key": "D", "text": "300立方公分"}], "answer": "B", "explanation": {"keyCondition": "物體體積=底面積x水面上升高度。", "formulaSteps": "①上升高度：7-4=3（公分）。\n②石頭體積：20x15x3=900（立方公分）。", "trapWarning": "要用上升的3公分，不是最後水深7公分。"}, "hint1": "水面上升的高度乘以底面積，就是石頭體積。", "hint2": "上升7-4=3公分；底面積20x15=300。"}, {"id": "m25-wed-3", "concept": "多條魚平均體積", "shortSummary": "70x50水深35到38三條魚平均體積", "hasHints": true, "prompt": "長方體水族箱內部長70公分、寬50公分，裝水高度35公分。放入3條魚後水深變成41公分，平均一條魚的體積是多少立方公分？", "options": [{"key": "A", "text": "7000立方公分"}, {"key": "B", "text": "21000立方公分"}, {"key": "C", "text": "3500立方公分"}, {"key": "D", "text": "10500立方公分"}], "answer": "A", "explanation": {"keyCondition": "先算總排開體積，再除以魚的數量。", "formulaSteps": "①上升：41-35=6（公分）。\n②3條魚總體積：70x50x6=21000（立方公分）。\n③平均一條：21000÷3=7000（立方公分）。", "trapWarning": "題目問平均一條，算完總體積記得再除以3。"}, "hint1": "先算3條魚一共排開多少水，再除以3。", "hint2": "總體積=70x50x(38-35)，再÷3。"}, {"id": "m25-wed-4", "concept": "鐵球溢出體積", "shortSummary": "內30x20x12裝6公升鐵球溢0.4公升求體積", "hasHints": false, "prompt": "無蓋長方體容器內部長30公分、寬20公分、高12公分，裝了6公升水。將一個鐵球完全沉入水中，溢出0.4公升水。請圈出「溢出」，算鐵球體積是多少立方公分？", "options": [{"key": "A", "text": "400立方公分"}, {"key": "B", "text": "1200立方公分"}, {"key": "C", "text": "7200立方公分"}, {"key": "D", "text": "1600立方公分"}], "answer": "D", "explanation": {"keyCondition": "鐵球體積=容器還能裝的空間＋溢出的水量。", "formulaSteps": "①容器容積：30x20x12=7200立方公分。\n②還能裝：7200-6000=1200立方公分。\n③鐵球體積：1200＋400=1600（立方公分）。", "trapWarning": "溢出的400只是超出部分；鐵球先填滿剩下的1200空間，才開始溢出。"}}]},
-      "m25thu": {"id": "m25thu", "title": "第25堂週四・翻轉溢出壓軸", "sheetTitle": "數學第25堂週四-翻轉溢出壓軸", "subtitle": "壓軸題先找不變的量：水量不變、底面積改變，水深就跟著改變。", "defaultMinutes": 15, "caseLabel": "CASE FILE 25・容積與容器水深", "unitNote": "先找不變的水量，再分段計算", "questions": [{"id": "m25-thu-1", "concept": "密閉容器翻轉水深", "shortSummary": "60x30x40水深25翻轉後水深", "hasHints": true, "prompt": "一個密閉長方體容器，內部長60公分、寬30公分、高40公分，裝水後水深25公分（底面是60x30）。如果把容器翻轉成底面40x30，水深是多少公分？", "options": [{"key": "A", "text": "25公分"}, {"key": "B", "text": "37.5公分"}, {"key": "C", "text": "15公分"}, {"key": "D", "text": "50公分"}], "answer": "B", "explanation": {"keyCondition": "水量不變：舊底面積x舊水深=新底面積x新水深。", "formulaSteps": "①水量：60x30x25=45000（立方公分）。\n②新水深：45000÷(40x30)=45000÷1200=37.5（公分）。", "trapWarning": "翻轉後先確認哪一面變成底面；水量不變是關鍵。"}, "hint1": "翻轉後水量不變，改變的是底面積。", "hint2": "先算水量=60x30x25，再除以新底面積40x30。"}, {"id": "m25-thu-2", "concept": "木棒逐支放入溢出", "shortSummary": "10x10x40水深15放3支5x5木棒溢出多少", "hasHints": true, "prompt": "長方體容器內部長10公分、寬10公分、高40公分，裝水深15公分。依次將3支底面5x5公分、高50公分的木棒垂直沉入到底，會溢出多少立方公分的水？", "options": [{"key": "A", "text": "0立方公分"}, {"key": "B", "text": "250立方公分"}, {"key": "C", "text": "500立方公分"}, {"key": "D", "text": "750立方公分"}], "answer": "C", "explanation": {"keyCondition": "先算原水量，再算放木棒後最多能裝多少水。", "formulaSteps": "①原水量：10x10x15=1500（立方公分）。\n②3支木棒占底面積：5x5x3=75，剩下100-75=25（平方公分）。\n③最多裝水：25x40=1000（立方公分）。\n④溢出：1500-1000=500（立方公分）。", "trapWarning": "木棒比容器高，沉到底後占滿整個高度；要用剩下的底面積算容量。"}, "hint1": "木棒占掉底面積，水只能待在剩下的面積裡。", "hint2": "3支木棒占底面積75，剩下25；最多裝25x40的水。"}, {"id": "m25-thu-3", "concept": "階梯容器分段水量", "shortSummary": "下層12x10x4上層5x10水深6水量多少毫升", "hasHints": false, "prompt": "一個上窄下寬的容器：下層長12公分、寬10公分、高4公分；上層長5公分、寬10公分。注入水使水深達6公分，請分段算出水量是多少毫升？", "options": [{"key": "A", "text": "720毫升"}, {"key": "B", "text": "580毫升"}, {"key": "C", "text": "480毫升"}, {"key": "D", "text": "600毫升"}], "answer": "B", "explanation": {"keyCondition": "水深超過下層高度，要分下層和上層兩段算。", "formulaSteps": "①下層裝滿：12x10x4=480（立方公分）。\n②上層水深：6-4=2（公分），水量5x10x2=100（立方公分）。\n③總水量：480＋100=580立方公分=580毫升。", "trapWarning": "不能直接用下層底面積乘6公分，因為上層變窄了；階梯題一定要分段。"}}]},
+      "m25mon": {"id": "m25mon", "title": "第25堂週一・單位換算排雷", "sheetTitle": "數學第25堂週一-容積單位換算排雷", "subtitle": "引導日：先自己想1分鐘，卡住再開線索。先圈關鍵詞，單位檢核是本週第一關！", "defaultMinutes": 15, "caseLabel": "CASE FILE 25・容積與容器水深", "unitNote": "先統一單位再計算，最後檢查答案單位", "questions": [{"id": "m25-mon-1", "concept": "容積換算公升", "shortSummary": "內部20x15x10cm紙盒容積幾公升", "hasHints": true, "prompt": "一個紙盒內部的長、寬、高分別是20公分、15公分、10公分。請圈出關鍵詞「容積」和「公升」，算出它的容積是多少公升？", "options": [{"key": "A", "text": "0.3公升"}, {"key": "B", "text": "3公升"}, {"key": "C", "text": "30公升"}, {"key": "D", "text": "300公升"}], "answer": "B", "explanation": {"keyCondition": "容積用內部尺寸計算：長x寬x高；1000立方公分=1公升。", "formulaSteps": "①容積：20x15x10=3000（立方公分）。\n②換算：3000÷1000=3（公升）。", "trapWarning": "單位檢核：3000立方公分=3000毫升=3公升，不要寫成30公升。"}, "hint1": "先算容積是幾立方公分，再想1000立方公分等於幾公升。", "hint2": "容積=20x15x10=3000立方公分；3000÷1000=3公升。"}, {"id": "m25-mon-2", "concept": "毫升換算立方公尺小數位", "shortSummary": "80500毫升等於幾立方公尺", "hasHints": true, "prompt": "80500毫升等於多少立方公尺？請先標出關鍵條件「1立方公尺=1000000毫升」，再計算。", "options": [{"key": "A", "text": "0.00805立方公尺"}, {"key": "B", "text": "0.805立方公尺"}, {"key": "C", "text": "0.0805立方公尺"}, {"key": "D", "text": "8.05立方公尺"}], "answer": "C", "explanation": {"keyCondition": "1立方公尺=1000公升=1000000毫升。", "formulaSteps": "80500÷1000000=0.0805（立方公尺）。", "trapWarning": "這是練習卷容易錯的小數位：除以1000000要移6位，不是5位。"}, "hint1": "先記住1立方公尺等於幾毫升，再決定小數點往左移幾位。", "hint2": "1立方公尺=1000000毫升，所以80500÷1000000，小數點往左移6位。"}, {"id": "m25-mon-3", "concept": "公升毫升換算分公升", "shortSummary": "2.4公升加350毫升等於幾分公升", "hasHints": false, "prompt": "2.4公升＋350毫升＝多少【分公升】？請先把兩個量都換成分公升再相加，並檢查答案單位。", "options": [{"key": "A", "text": "5.9分公升"}, {"key": "B", "text": "59分公升"}, {"key": "C", "text": "275分公升"}, {"key": "D", "text": "27.5分公升"}], "answer": "D", "explanation": {"keyCondition": "1公升=10分公升；100毫升=1分公升。", "formulaSteps": "①2.4公升=24分公升。\n②350毫升=3.5分公升。\n③24＋3.5=27.5（分公升）。", "trapWarning": "不要把2.4和350直接相加；先統一單位，答案是分公升不是毫升。"}}]},
+      "m25tue": {"id": "m25tue", "title": "第25堂週二・內部尺寸與厚度", "sheetTitle": "數學第25堂週二-容積內部尺寸與厚度", "subtitle": "引導日：先自己想1分鐘，卡住再開線索。有蓋減兩次、無蓋高只減一次！", "defaultMinutes": 15, "caseLabel": "CASE FILE 25・容積與容器水深", "unitNote": "先算內部尺寸，再算容積並換算單位", "questions": [{"id": "m25-tue-1", "concept": "無蓋容器厚度", "shortSummary": "無蓋外32x22x16厚1容積幾公升", "hasHints": true, "prompt": "一個無蓋長方體容器，外面長32公分、寬22公分、高16公分，厚度1公分。請圈出「無蓋」和「厚度」，算出容積是多少公升？", "options": [{"key": "A", "text": "9公升"}, {"key": "B", "text": "11.264公升"}, {"key": "C", "text": "8.4公升"}, {"key": "D", "text": "90公升"}], "answer": "A", "explanation": {"keyCondition": "無蓋：內長=外長-2d、內寬=外寬-2d、內高=外高-d。", "formulaSteps": "①內部尺寸：長32-2=30、寬22-2=20、高16-1=15（公分）。\n②容積：30x20x15=9000立方公分=9公升。", "trapWarning": "無蓋沒有上蓋，所以高只減1次厚度；減2次會變成8.4公升，是陷阱選項。"}, "hint1": "無蓋容器：長和寬各減2個厚度，高只減1個厚度。", "hint2": "內部=30x20x15，先算立方公分再換公升。"}, {"id": "m25-tue-2", "concept": "有蓋正方體厚度", "shortSummary": "有蓋正方體外邊31厚0.5容積幾公升", "hasHints": true, "prompt": "一個有蓋正方體木箱，從外面量每邊長31公分，木板厚度都是0.5公分。容積是多少公升？", "options": [{"key": "A", "text": "29.791公升"}, {"key": "B", "text": "2.7公升"}, {"key": "C", "text": "27公升"}, {"key": "D", "text": "270公升"}], "answer": "C", "explanation": {"keyCondition": "有蓋：內邊長=外邊長-2x厚度。", "formulaSteps": "①內邊長：31-0.5x2=30（公分）。\n②容積：30x30x30=27000立方公分=27公升。", "trapWarning": "有蓋上下都有木板，高也要減2次；和無蓋只減1次不一樣。"}, "hint1": "有蓋正方體：每一邊都要減2個厚度。", "hint2": "內邊長=31-0.5x2=30公分，再算30x30x30。"}, {"id": "m25-tue-3", "concept": "摺無蓋紙盒", "shortSummary": "30x20紙剪5公分角摺盒容積幾公升", "hasHints": false, "prompt": "一張長30公分、寬20公分的長方形厚紙，四個角各裁去邊長5公分的正方形，摺成無蓋長方體紙盒。請先標出摺好後的長、寬、高，容積是多少公升？", "options": [{"key": "A", "text": "3公升"}, {"key": "B", "text": "1公升"}, {"key": "C", "text": "0.5公升"}, {"key": "D", "text": "10公升"}], "answer": "B", "explanation": {"keyCondition": "摺好後：長=30-5x2、寬=20-5x2、高=5。", "formulaSteps": "①長20、寬10、高5（公分）。\n②容積：20x10x5=1000立方公分=1公升。", "trapWarning": "長和寬兩邊各被裁掉一個5公分，所以都要減2次；高就是裁去的邊長5公分。"}}]},
+      "m25wed": {"id": "m25wed", "title": "第25堂週三・水深與排開體積", "sheetTitle": "數學第25堂週三-容器水深與排開體積", "subtitle": "獨立思考日：不先給提示，答錯才給線索再試一次。核心公式：底面積x水深=水量。", "defaultMinutes": 15, "caseLabel": "CASE FILE 25・容積與容器水深", "unitNote": "底面積x水深=水量；先統一單位", "questions": [{"id": "m25-wed-1", "concept": "水量求水深", "shortSummary": "1800cc倒入30x20容器水深幾公分", "hasHints": true, "prompt": "一瓶1800c.c.的果汁，倒入內部長30公分、寬20公分的長方體容器，水深是多少公分？", "options": [{"key": "A", "text": "30公分"}, {"key": "B", "text": "0.3公分"}, {"key": "C", "text": "3公分"}, {"key": "D", "text": "6公分"}], "answer": "C", "explanation": {"keyCondition": "水深=水量÷底面積；1c.c.=1毫升=1立方公分。", "formulaSteps": "①底面積：30x20=600（平方公分）。\n②水深：1800÷600=3（公分）。", "trapWarning": "容器高度是干擾條件時不要用；求水深只需要底面積和水量。"}, "hint1": "先算底面積，再用「水量÷底面積=水深」。", "hint2": "1800立方公分÷(30x20)，注意1c.c.=1立方公分。"}, {"id": "m25-wed-2", "concept": "石頭排開體積", "shortSummary": "底20x15水深4升到7石頭體積", "hasHints": true, "prompt": "長方體容器內部長20公分、寬15公分，原本水深4公分。放入一顆石頭完全沉入後，水深變成7公分。石頭體積是多少立方公分？", "options": [{"key": "A", "text": "2100立方公分"}, {"key": "B", "text": "900立方公分"}, {"key": "C", "text": "1200立方公分"}, {"key": "D", "text": "300立方公分"}], "answer": "B", "explanation": {"keyCondition": "物體體積=底面積x水面上升高度。", "formulaSteps": "①上升高度：7-4=3（公分）。\n②石頭體積：20x15x3=900（立方公分）。", "trapWarning": "要用上升的3公分，不是最後水深7公分。"}, "hint1": "水面上升的高度乘以底面積，就是石頭體積。", "hint2": "上升7-4=3公分；底面積20x15=300。"}, {"id": "m25-wed-3", "concept": "多條魚平均體積", "shortSummary": "70x50水深35到38三條魚平均體積", "hasHints": true, "prompt": "長方體水族箱內部長70公分、寬50公分，裝水高度35公分。放入3條魚後水深變成41公分，平均一條魚的體積是多少立方公分？", "options": [{"key": "A", "text": "7000立方公分"}, {"key": "B", "text": "21000立方公分"}, {"key": "C", "text": "3500立方公分"}, {"key": "D", "text": "10500立方公分"}], "answer": "A", "explanation": {"keyCondition": "先算總排開體積，再除以魚的數量。", "formulaSteps": "①上升：41-35=6（公分）。\n②3條魚總體積：70x50x6=21000（立方公分）。\n③平均一條：21000÷3=7000（立方公分）。", "trapWarning": "題目問平均一條，算完總體積記得再除以3。"}, "hint1": "先算3條魚一共排開多少水，再除以3。", "hint2": "總體積=70x50x(41-35)，再÷3。"}, {"id": "m25-wed-4", "concept": "鐵球溢出體積", "shortSummary": "內30x20x12裝6公升鐵球溢0.4公升求體積", "hasHints": false, "prompt": "無蓋長方體容器內部長30公分、寬20公分、高12公分，裝了6公升水。將一個鐵球完全沉入水中，溢出0.4公升水。請圈出「溢出」，算鐵球體積是多少立方公分？", "options": [{"key": "A", "text": "400立方公分"}, {"key": "B", "text": "1200立方公分"}, {"key": "C", "text": "7200立方公分"}, {"key": "D", "text": "1600立方公分"}], "answer": "D", "explanation": {"keyCondition": "鐵球體積=容器還能裝的空間＋溢出的水量。", "formulaSteps": "①容器容積：30x20x12=7200立方公分。\n②還能裝：7200-6000=1200立方公分。\n③鐵球體積：1200＋400=1600（立方公分）。", "trapWarning": "溢出的400只是超出部分；鐵球先填滿剩下的1200空間，才開始溢出。"}}]},
+      "m25thu": {"id": "m25thu", "title": "第25堂週四・翻轉溢出壓軸", "sheetTitle": "數學第25堂週四-翻轉溢出壓軸", "subtitle": "獨立思考日：不先給提示，答錯才給線索再試一次。壓軸先找不變的水量。", "defaultMinutes": 15, "caseLabel": "CASE FILE 25・容積與容器水深", "unitNote": "先找不變的水量，再分段計算", "questions": [{"id": "m25-thu-1", "concept": "密閉容器翻轉水深", "shortSummary": "60x30x40水深25翻轉後水深", "hasHints": true, "prompt": "一個密閉長方體容器，內部長60公分、寬30公分、高40公分，裝水後水深25公分（底面是60x30）。如果把容器翻轉成底面40x30，水深是多少公分？", "options": [{"key": "A", "text": "25公分"}, {"key": "B", "text": "37.5公分"}, {"key": "C", "text": "15公分"}, {"key": "D", "text": "50公分"}], "answer": "B", "explanation": {"keyCondition": "水量不變：舊底面積x舊水深=新底面積x新水深。", "formulaSteps": "①水量：60x30x25=45000（立方公分）。\n②新水深：45000÷(40x30)=45000÷1200=37.5（公分）。", "trapWarning": "翻轉後先確認哪一面變成底面；水量不變是關鍵。"}, "hint1": "翻轉後水量不變，改變的是底面積。", "hint2": "先算水量=60x30x25，再除以新底面積40x30。"}, {"id": "m25-thu-2", "concept": "木棒逐支放入溢出", "shortSummary": "10x10x40水深15放3支5x5木棒溢出多少", "hasHints": true, "prompt": "長方體容器內部長10公分、寬10公分、高40公分，裝水深15公分。依次將3支底面5x5公分、高50公分的木棒垂直沉入到底，會溢出多少立方公分的水？", "options": [{"key": "A", "text": "0立方公分"}, {"key": "B", "text": "250立方公分"}, {"key": "C", "text": "500立方公分"}, {"key": "D", "text": "750立方公分"}], "answer": "C", "explanation": {"keyCondition": "先算原水量，再算放木棒後最多能裝多少水。", "formulaSteps": "①原水量：10x10x15=1500（立方公分）。\n②3支木棒占底面積：5x5x3=75，剩下100-75=25（平方公分）。\n③最多裝水：25x40=1000（立方公分）。\n④溢出：1500-1000=500（立方公分）。", "trapWarning": "木棒比容器高，沉到底後占滿整個高度；要用剩下的底面積算容量。"}, "hint1": "木棒占掉底面積，水只能待在剩下的面積裡。", "hint2": "3支木棒占底面積75，剩下25；最多裝25x40的水。"}, {"id": "m25-thu-3", "concept": "階梯容器分段水量", "shortSummary": "下層12x10x4上層5x10水深6水量多少毫升", "hasHints": false, "prompt": "一個上窄下寬的容器：下層長12公分、寬10公分、高4公分；上層長5公分、寬10公分。注入水使水深達6公分，請分段算出水量是多少毫升？", "options": [{"key": "A", "text": "720毫升"}, {"key": "B", "text": "580毫升"}, {"key": "C", "text": "480毫升"}, {"key": "D", "text": "600毫升"}], "answer": "B", "explanation": {"keyCondition": "水深超過下層高度，要分下層和上層兩段算。", "formulaSteps": "①下層裝滿：12x10x4=480（立方公分）。\n②上層水深：6-4=2（公分），水量5x10x2=100（立方公分）。\n③總水量：480＋100=580立方公分=580毫升。", "trapWarning": "不能直接用下層底面積乘6公分，因為上層變窄了；階梯題一定要分段。"}}]},
       mon: {
         id: "mon",
         title: "週一・視覺化破題",
@@ -566,10 +586,12 @@
         distractCount: 0,
         currentQIndex: 0,
         qStates: WEEK_DATA[dayKey].questions.map(() => ({
-          status: "pending", // pending | skipped | solved
+          status: "pending", // pending | skipped | hintRetry | solved
           selected: null,
           isCorrect: null,
-          hintLevel: 0
+          hintLevel: 0,
+          attempts: 0,
+          hintRetryCorrect: false
         })),
         firstScore: 0,
         wrongIndices: [],
@@ -717,8 +739,19 @@
         showToast("請先點選一個答案選項再按「確認偵辦」喔！", "☝️");
         return;
       }
+      qSt.attempts += 1;
+      const correct = qSt.selected === qData.answer;
+      if (!correct && isIndependentDay(dayKey) && qSt.attempts === 1) {
+        // 獨立思考日：第一次答錯不公布答案，先給線索再試一次
+        qSt.status = "hintRetry";
+        qSt.hintLevel = Math.max(qSt.hintLevel, 1);
+        showToast("還差一點！看線索想一想，再試一次", "💡");
+        renderInteractiveDay(dayKey);
+        return;
+      }
       qSt.status = "solved";
-      qSt.isCorrect = qSt.selected === qData.answer;
+      qSt.hintRetryCorrect = correct && qSt.attempts > 1;
+      qSt.isCorrect = correct && qSt.attempts === 1;
       renderInteractiveDay(dayKey);
     }
 
@@ -939,11 +972,13 @@
           question: truncateText(q.shortSummary || q.concept || q.prompt, 80),
           userAnswer: truncateText(optionLabel(q, qSt.selected), 60),
           correctAnswer: truncateText(optionLabel(q, q.answer), 60),
-          errorType: qSt.hintLevel >= 2
-            ? "提示2後仍錯"
-            : qSt.hintLevel === 1
-              ? "提示1後仍錯"
-              : "觀念或計算待確認",
+          errorType: qSt.hintRetryCorrect
+            ? "獨立作答錯誤，提示後答對"
+            : qSt.hintLevel >= 2
+              ? "提示2後仍錯"
+              : qSt.hintLevel === 1
+                ? "提示1後仍錯"
+                : "觀念或計算待確認",
           explanation: truncateText(explanation, 180)
         };
         if (wrongPos === 0) {
@@ -1150,6 +1185,9 @@
           } else if (itemSt.status === "skipped") {
             badgeText = "暫時略過";
             badgeColor = "bg-orange-200 text-orange-900";
+          } else if (itemSt.status === "hintRetry") {
+            badgeText = "提示後重試";
+            badgeColor = "bg-amber-500 text-slate-950";
           } else if (itemSt.status === "solved") {
             badgeText = itemSt.isCorrect ? "已破案" : "需覆盤";
             badgeColor = itemSt.isCorrect ? "bg-emerald-600 text-white" : "bg-rose-600 text-white";
@@ -1164,17 +1202,20 @@
         }).join("");
 
         let hintSectionHtml = "";
-        if (!qData.hasHints) {
+        const [hintText1, hintText2] = questionHints(qData);
+        const independent = isIndependentDay(dayKey);
+        if (independent && qSt.attempts === 0) {
           hintSectionHtml = `
             <div class="my-4 inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-slate-900 text-amber-300 border border-amber-500/50 text-xs sm:text-sm font-extrabold">
-              <span>★ 獨立破案關卡・不提供引導</span>
+              <span>★ 獨立思考關卡・先自己想，答錯才給線索</span>
             </div>
           `;
-        } else {
+        } else if (qSt.status !== "solved" || qSt.hintLevel > 0) {
           const h1 = qSt.hintLevel >= 1;
           const h2 = qSt.hintLevel >= 2;
           hintSectionHtml = `
             <div class="my-5 space-y-3">
+              ${qSt.status === "hintRetry" ? `<div class="p-3.5 rounded-2xl bg-amber-100 border-2 border-amber-500 text-sm font-black text-amber-950">💪 還差一點！先看線索，想想原本哪一步不對，再選一次答案。</div>` : ""}
               <div class="flex flex-wrap gap-2.5">
                 <button onclick="unlockHint('${dayKey}', ${idx}, 1)" class="px-4 py-2.5 rounded-xl text-xs sm:text-sm font-extrabold border-2 transition ${h1 ? 'bg-amber-100 border-amber-500 text-amber-950' : 'bg-amber-500 hover:bg-amber-400 border-amber-600 text-slate-950 shadow'}">
                   💡 線索 1（畫圖/圈關鍵詞） ${h1 ? '已解鎖' : '點擊查看'}
@@ -1183,8 +1224,8 @@
                   ${!h1 ? '🔒' : '🔑'} 線索 2（第一步列式） ${!h1 ? '需先解鎖線索1' : h2 ? '已解鎖' : '點擊查看'}
                 </button>
               </div>
-              ${h1 ? `<div class="p-3.5 rounded-2xl bg-amber-50 border-l-4 border-amber-500 text-xs sm:text-sm text-amber-950"><strong>💡 線索 1：</strong>${qData.hint1}</div>` : ""}
-              ${h2 ? `<div class="p-3.5 rounded-2xl bg-sky-50 border-l-4 border-sky-500 text-xs sm:text-sm text-sky-950"><strong>🔑 線索 2：</strong>${qData.hint2}</div>` : ""}
+              ${h1 ? `<div class="p-3.5 rounded-2xl bg-amber-50 border-l-4 border-amber-500 text-xs sm:text-sm text-amber-950"><strong>💡 線索 1：</strong>${hintText1}</div>` : ""}
+              ${h2 ? `<div class="p-3.5 rounded-2xl bg-sky-50 border-l-4 border-sky-500 text-xs sm:text-sm text-sky-950"><strong>🔑 線索 2：</strong>${hintText2}</div>` : ""}
             </div>
           `;
         }
@@ -1193,8 +1234,10 @@
           const isSelected = qSt.selected === opt.key;
           const isSolved = qSt.status === "solved";
           let btnClass = "bg-white hover:bg-amber-50 border-slate-300 text-slate-800";
-          if (!isSolved) {
+          if (!isSolved && qSt.status !== "hintRetry") {
             if (isSelected) btnClass = "bg-amber-100 border-amber-600 text-slate-950 ring-2 ring-amber-400";
+          } else if (qSt.status === "hintRetry") {
+            if (isSelected) btnClass = "bg-rose-100 border-rose-500 text-rose-950 line-through";
           } else {
             if (opt.key === qData.answer) btnClass = "bg-emerald-100 border-emerald-600 text-emerald-950 font-extrabold";
             else if (isSelected) btnClass = "bg-rose-100 border-rose-600 text-rose-950 line-through";
@@ -1213,7 +1256,7 @@
           explanationPanel = `
             <div class="mt-6 rounded-2xl overflow-hidden border-2 ${qSt.isCorrect ? 'border-emerald-500 bg-emerald-50/70' : 'border-rose-500 bg-rose-50/70'}">
               <div class="px-5 py-3 font-black text-base flex items-center justify-between ${qSt.isCorrect ? 'bg-emerald-600 text-white' : 'bg-rose-600 text-white'}">
-                <span>${qSt.isCorrect ? '🎉 偵辦成功！推理完全正確！' : `⚠️ 偵辦失誤！正確答案是（${qData.answer}）`}</span>
+                <span>${qSt.isCorrect ? '🎉 偵辦成功！推理完全正確！' : qSt.hintRetryCorrect ? '💡 提示後答對！這題會進覆盤再獨立驗證一次' : `⚠️ 偵辦失誤！正確答案是（${qData.answer}）`}</span>
                 <span class="text-xs px-2.5 py-1 rounded-full bg-black/20">豬探長破案詳解</span>
               </div>
               <details open class="p-5 space-y-3 text-sm sm:text-base text-slate-800">
