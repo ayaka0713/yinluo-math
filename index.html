@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>數學豬探長｜第 24 堂：圓與扇形的面積（週一至週四偵查破案版）</title>
+  <title>數學豬探長｜第 25 堂：容積與容器水深（週一至週四偵查破案版）</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -59,7 +59,7 @@
             <span class="text-xs font-extrabold tracking-wider px-2.5 py-0.5 rounded-full bg-amber-500/20 text-amber-300 border border-amber-500/40">
               吟珞私中數學檔案室
             </span>
-            <span class="text-xs font-bold text-slate-400">第 24 堂・圓與扇形的面積（π＝3.14）</span>
+            <span class="text-xs font-bold text-slate-400">第 25 堂・容積與容器水深（第 24 堂複習保留）</span>
           </div>
           <h1 class="text-base sm:text-xl font-black text-white tracking-wide mt-0.5">
             數學豬探長｜週一至週四偵查破案版
@@ -83,23 +83,43 @@
       </div>
     </div>
 
-    <!-- 4 個主分頁導覽列（週一至週四） -->
+    <!-- 主分頁導覽列：當週第25堂優先，前週第24堂複習保留 -->
     <nav class="max-w-5xl mx-auto px-3 pb-3 overflow-x-auto">
+      <div class="text-[11px] font-black text-amber-300 mb-1">📚 當週・第 25 堂：容積與容器水深（先練這裡）</div>
+      <div class="grid grid-cols-4 gap-1.5 sm:gap-2 min-w-[460px]">
+        <button onclick="switchDayTab('m25mon')" id="tab-m25mon" class="day-tab-btn py-2.5 px-2 rounded-xl text-xs sm:text-sm font-bold transition flex flex-col items-center justify-center border">
+          <span>週一・單位換算排雷</span>
+          <span class="text-[11px] opacity-80 mt-0.5">3 關・公升與小數位</span>
+        </button>
+        <button onclick="switchDayTab('m25tue')" id="tab-m25tue" class="day-tab-btn py-2.5 px-2 rounded-xl text-xs sm:text-sm font-bold transition flex flex-col items-center justify-center border">
+          <span>週二・內部尺寸厚度</span>
+          <span class="text-[11px] opacity-80 mt-0.5">3 關・有蓋無蓋</span>
+        </button>
+        <button onclick="switchDayTab('m25wed')" id="tab-m25wed" class="day-tab-btn py-2.5 px-2 rounded-xl text-xs sm:text-sm font-bold transition flex flex-col items-center justify-center border">
+          <span>週三・水深排開體積</span>
+          <span class="text-[11px] opacity-80 mt-0.5">4 關・石頭與溢出</span>
+        </button>
+        <button onclick="switchDayTab('m25thu')" id="tab-m25thu" class="day-tab-btn py-2.5 px-2 rounded-xl text-xs sm:text-sm font-bold transition flex flex-col items-center justify-center border">
+          <span>週四・翻轉溢出壓軸</span>
+          <span class="text-[11px] opacity-80 mt-0.5">3 關・木棒與階梯</span>
+        </button>
+      </div>
+      <div class="text-[11px] font-black text-slate-400 mt-2 mb-1">🔁 前週複習・第 24 堂：圓與扇形的面積（多玩時練）</div>
       <div class="grid grid-cols-4 gap-1.5 sm:gap-2 min-w-[460px]">
         <button onclick="switchDayTab('mon')" id="tab-mon" class="day-tab-btn py-2.5 px-2 rounded-xl text-xs sm:text-sm font-bold transition flex flex-col items-center justify-center border">
-          <span>週一・視覺化破題</span>
+          <span>複習週一・視覺化破題</span>
           <span class="text-[11px] opacity-80 mt-0.5">3 關・割補與葉片</span>
         </button>
         <button onclick="switchDayTab('tue')" id="tab-tue" class="day-tab-btn py-2.5 px-2 rounded-xl text-xs sm:text-sm font-bold transition flex flex-col items-center justify-center border">
-          <span>週二・長文陷阱排雷</span>
+          <span>複習週二・長文陷阱</span>
           <span class="text-[11px] opacity-80 mt-0.5">3 關・直徑與環帶</span>
         </button>
         <button onclick="switchDayTab('wed')" id="tab-wed" class="day-tab-btn py-2.5 px-2 rounded-xl text-xs sm:text-sm font-bold transition flex flex-col items-center justify-center border">
-          <span>週三・邏輯規律變形</span>
+          <span>複習週三・邏輯規律</span>
           <span class="text-[11px] opacity-80 mt-0.5">4 關・手球日特訓</span>
         </button>
         <button onclick="switchDayTab('thu')" id="tab-thu" class="day-tab-btn py-2.5 px-2 rounded-xl text-xs sm:text-sm font-bold transition flex flex-col items-center justify-center border">
-          <span>週四・逆推與跨單元</span>
+          <span>複習週四・逆推跨單元</span>
           <span class="text-[11px] opacity-80 mt-0.5">3 關・逆推與速率</span>
         </button>
       </div>
@@ -118,8 +138,8 @@
     <div class="mb-4 max-w-3xl mx-auto">
       <details class="rounded-2xl bg-slate-800/90 border border-amber-500/40 px-4 py-3 shadow-lg">
         <summary class="text-xs sm:text-sm font-black text-amber-300 cursor-pointer select-none flex items-center justify-between">
-          <span>🧰 豬探長秘密武器：314 乘法表與常用角度速查錦囊（點擊展開／收合）</span>
-          <span class="text-[11px] text-slate-400">π ＝ 3.14</span>
+          <span>🧰 豬探長秘密武器：容積單位換算＋314 乘法表速查錦囊（點擊展開／收合）</span>
+          <span class="text-[11px] text-slate-400">1公升＝1000毫升・π＝3.14</span>
         </summary>
         <div class="mt-3 pt-2.5 border-t border-slate-700 grid grid-cols-3 sm:grid-cols-5 gap-2 text-xs font-mono font-bold text-slate-200">
           <div class="bg-slate-900/70 px-2.5 py-1.5 rounded-lg">314×2 = <span class="text-amber-300">628</span></div>
@@ -134,6 +154,10 @@
           <div class="bg-slate-900/70 px-2.5 py-1.5 rounded-lg">120° = <span class="text-sky-300">1/3 圓</span></div>
         </div>
         <div class="mt-2.5 text-xs text-slate-300 font-bold flex flex-wrap gap-4">
+          <span>🧪 1公秉＝1000公升＝1立方公尺</span>
+          <span>🥛 1公升＝10分公升＝1000毫升＝1000立方公分</span>
+          <span>💧 1分公升＝100毫升；1毫升＝1c.c.＝1立方公分</span>
+          <span>📦 容積＝內部長×寬×高；底面積×水深＝水量</span>
           <span>📐 圓面積 ＝ 半徑 × 半徑 × 3.14</span>
           <span>🍕 扇形面積 ＝ 半徑 × 半徑 × 3.14 × (圓心角 ÷ 360°)</span>
         </div>
@@ -146,7 +170,7 @@
 
   <script>
     // ==========================================
-    // 1. 題庫資料庫（圓周率統一以 3.14 計算，全部雙重驗算精準無誤）
+    // 1. 題庫資料庫（第25堂容積與容器水深＋第24堂圓與扇形複習，全部驗算）
     // ==========================================
     // 與清單、國文大富翁共用的 Apps Script 後台（recordActivity 寫入戰情表並自動勾選數學互動）。
     const GAS_ENDPOINT_URL = "https://script.google.com/macros/s/AKfycbw9KB8ZS-fLndh_YNTwaMf9hBGebMVSFmSuvqMDffPDKY_ps4r7zFR56c7EvVEjuM1Z/exec";
@@ -160,6 +184,10 @@
     `;
 
     const WEEK_DATA = {
+      "m25mon": {"id": "m25mon", "title": "第25堂週一・單位換算排雷", "sheetTitle": "數學第25堂週一-容積單位換算排雷", "subtitle": "先圈關鍵詞：問的是毫升、分公升、公升還是立方公尺？單位檢核是本週第一關！", "defaultMinutes": 15, "caseLabel": "CASE FILE 25・容積與容器水深", "unitNote": "先統一單位再計算，最後檢查答案單位", "questions": [{"id": "m25-mon-1", "concept": "容積換算公升", "shortSummary": "內部20x15x10cm紙盒容積幾公升", "hasHints": true, "prompt": "一個紙盒內部的長、寬、高分別是20公分、15公分、10公分。請圈出關鍵詞「容積」和「公升」，算出它的容積是多少公升？", "options": [{"key": "A", "text": "0.3公升"}, {"key": "B", "text": "3公升"}, {"key": "C", "text": "30公升"}, {"key": "D", "text": "300公升"}], "answer": "B", "explanation": {"keyCondition": "容積用內部尺寸計算：長x寬x高；1000立方公分=1公升。", "formulaSteps": "①容積：20x15x10=3000（立方公分）。\n②換算：3000÷1000=3（公升）。", "trapWarning": "單位檢核：3000立方公分=3000毫升=3公升，不要寫成30公升。"}, "hint1": "先算容積是幾立方公分，再想1000立方公分等於幾公升。", "hint2": "容積=20x15x10=3000立方公分；3000÷1000=3公升。"}, {"id": "m25-mon-2", "concept": "毫升換算立方公尺小數位", "shortSummary": "80500毫升等於幾立方公尺", "hasHints": true, "prompt": "80500毫升等於多少立方公尺？請先標出關鍵條件「1立方公尺=1000000毫升」，再計算。", "options": [{"key": "A", "text": "0.00805立方公尺"}, {"key": "B", "text": "0.805立方公尺"}, {"key": "C", "text": "0.0805立方公尺"}, {"key": "D", "text": "8.05立方公尺"}], "answer": "C", "explanation": {"keyCondition": "1立方公尺=1000公升=1000000毫升。", "formulaSteps": "80500÷1000000=0.0805（立方公尺）。", "trapWarning": "這是練習卷容易錯的小數位：除以1000000要移6位，不是5位。"}, "hint1": "先記住1立方公尺等於幾毫升，再決定小數點往左移幾位。", "hint2": "1立方公尺=1000000毫升，所以80500÷1000000，小數點往左移6位。"}, {"id": "m25-mon-3", "concept": "公升毫升換算分公升", "shortSummary": "2.4公升加350毫升等於幾分公升", "hasHints": false, "prompt": "2.4公升＋350毫升＝多少【分公升】？請先把兩個量都換成分公升再相加，並檢查答案單位。", "options": [{"key": "A", "text": "5.9分公升"}, {"key": "B", "text": "59分公升"}, {"key": "C", "text": "275分公升"}, {"key": "D", "text": "27.5分公升"}], "answer": "D", "explanation": {"keyCondition": "1公升=10分公升；100毫升=1分公升。", "formulaSteps": "①2.4公升=24分公升。\n②350毫升=3.5分公升。\n③24＋3.5=27.5（分公升）。", "trapWarning": "不要把2.4和350直接相加；先統一單位，答案是分公升不是毫升。"}}]},
+      "m25tue": {"id": "m25tue", "title": "第25堂週二・內部尺寸與厚度", "sheetTitle": "數學第25堂週二-容積內部尺寸與厚度", "subtitle": "有蓋減兩次、無蓋高只減一次！先標出內部的長、寬、高再乘。", "defaultMinutes": 15, "caseLabel": "CASE FILE 25・容積與容器水深", "unitNote": "先算內部尺寸，再算容積並換算單位", "questions": [{"id": "m25-tue-1", "concept": "無蓋容器厚度", "shortSummary": "無蓋外32x22x16厚1容積幾公升", "hasHints": true, "prompt": "一個無蓋長方體容器，外面長32公分、寬22公分、高16公分，厚度1公分。請圈出「無蓋」和「厚度」，算出容積是多少公升？", "options": [{"key": "A", "text": "9公升"}, {"key": "B", "text": "11.264公升"}, {"key": "C", "text": "8.4公升"}, {"key": "D", "text": "90公升"}], "answer": "A", "explanation": {"keyCondition": "無蓋：內長=外長-2d、內寬=外寬-2d、內高=外高-d。", "formulaSteps": "①內部尺寸：長32-2=30、寬22-2=20、高16-1=15（公分）。\n②容積：30x20x15=9000立方公分=9公升。", "trapWarning": "無蓋沒有上蓋，所以高只減1次厚度；減2次會變成8.4公升，是陷阱選項。"}, "hint1": "無蓋容器：長和寬各減2個厚度，高只減1個厚度。", "hint2": "內部=30x20x15，先算立方公分再換公升。"}, {"id": "m25-tue-2", "concept": "有蓋正方體厚度", "shortSummary": "有蓋正方體外邊31厚0.5容積幾公升", "hasHints": true, "prompt": "一個有蓋正方體木箱，從外面量每邊長31公分，木板厚度都是0.5公分。容積是多少公升？", "options": [{"key": "A", "text": "29.791公升"}, {"key": "B", "text": "2.7公升"}, {"key": "C", "text": "27公升"}, {"key": "D", "text": "270公升"}], "answer": "C", "explanation": {"keyCondition": "有蓋：內邊長=外邊長-2x厚度。", "formulaSteps": "①內邊長：31-0.5x2=30（公分）。\n②容積：30x30x30=27000立方公分=27公升。", "trapWarning": "有蓋上下都有木板，高也要減2次；和無蓋只減1次不一樣。"}, "hint1": "有蓋正方體：每一邊都要減2個厚度。", "hint2": "內邊長=31-0.5x2=30公分，再算30x30x30。"}, {"id": "m25-tue-3", "concept": "摺無蓋紙盒", "shortSummary": "30x20紙剪5公分角摺盒容積幾公升", "hasHints": false, "prompt": "一張長30公分、寬20公分的長方形厚紙，四個角各裁去邊長5公分的正方形，摺成無蓋長方體紙盒。請先標出摺好後的長、寬、高，容積是多少公升？", "options": [{"key": "A", "text": "3公升"}, {"key": "B", "text": "1公升"}, {"key": "C", "text": "0.5公升"}, {"key": "D", "text": "10公升"}], "answer": "B", "explanation": {"keyCondition": "摺好後：長=30-5x2、寬=20-5x2、高=5。", "formulaSteps": "①長20、寬10、高5（公分）。\n②容積：20x10x5=1000立方公分=1公升。", "trapWarning": "長和寬兩邊各被裁掉一個5公分，所以都要減2次；高就是裁去的邊長5公分。"}}]},
+      "m25wed": {"id": "m25wed", "title": "第25堂週三・水深與排開體積", "sheetTitle": "數學第25堂週三-容器水深與排開體積", "subtitle": "核心公式只有一條：底面積x水深=水量。放入物體，水面上升的部分就是物體體積。", "defaultMinutes": 15, "caseLabel": "CASE FILE 25・容積與容器水深", "unitNote": "底面積x水深=水量；先統一單位", "questions": [{"id": "m25-wed-1", "concept": "水量求水深", "shortSummary": "1800cc倒入30x20容器水深幾公分", "hasHints": true, "prompt": "一瓶1800c.c.的果汁，倒入內部長30公分、寬20公分的長方體容器，水深是多少公分？", "options": [{"key": "A", "text": "30公分"}, {"key": "B", "text": "0.3公分"}, {"key": "C", "text": "3公分"}, {"key": "D", "text": "6公分"}], "answer": "C", "explanation": {"keyCondition": "水深=水量÷底面積；1c.c.=1毫升=1立方公分。", "formulaSteps": "①底面積：30x20=600（平方公分）。\n②水深：1800÷600=3（公分）。", "trapWarning": "容器高度是干擾條件時不要用；求水深只需要底面積和水量。"}, "hint1": "先算底面積，再用「水量÷底面積=水深」。", "hint2": "1800立方公分÷(30x20)，注意1c.c.=1立方公分。"}, {"id": "m25-wed-2", "concept": "石頭排開體積", "shortSummary": "底20x15水深4升到7石頭體積", "hasHints": true, "prompt": "長方體容器內部長20公分、寬15公分，原本水深4公分。放入一顆石頭完全沉入後，水深變成7公分。石頭體積是多少立方公分？", "options": [{"key": "A", "text": "2100立方公分"}, {"key": "B", "text": "900立方公分"}, {"key": "C", "text": "1200立方公分"}, {"key": "D", "text": "300立方公分"}], "answer": "B", "explanation": {"keyCondition": "物體體積=底面積x水面上升高度。", "formulaSteps": "①上升高度：7-4=3（公分）。\n②石頭體積：20x15x3=900（立方公分）。", "trapWarning": "要用上升的3公分，不是最後水深7公分。"}, "hint1": "水面上升的高度乘以底面積，就是石頭體積。", "hint2": "上升7-4=3公分；底面積20x15=300。"}, {"id": "m25-wed-3", "concept": "多條魚平均體積", "shortSummary": "70x50水深35到38三條魚平均體積", "hasHints": true, "prompt": "長方體水族箱內部長70公分、寬50公分，裝水高度35公分。放入3條魚後水深變成41公分，平均一條魚的體積是多少立方公分？", "options": [{"key": "A", "text": "7000立方公分"}, {"key": "B", "text": "21000立方公分"}, {"key": "C", "text": "3500立方公分"}, {"key": "D", "text": "10500立方公分"}], "answer": "A", "explanation": {"keyCondition": "先算總排開體積，再除以魚的數量。", "formulaSteps": "①上升：41-35=6（公分）。\n②3條魚總體積：70x50x6=21000（立方公分）。\n③平均一條：21000÷3=7000（立方公分）。", "trapWarning": "題目問平均一條，算完總體積記得再除以3。"}, "hint1": "先算3條魚一共排開多少水，再除以3。", "hint2": "總體積=70x50x(38-35)，再÷3。"}, {"id": "m25-wed-4", "concept": "鐵球溢出體積", "shortSummary": "內30x20x12裝6公升鐵球溢0.4公升求體積", "hasHints": false, "prompt": "無蓋長方體容器內部長30公分、寬20公分、高12公分，裝了6公升水。將一個鐵球完全沉入水中，溢出0.4公升水。請圈出「溢出」，算鐵球體積是多少立方公分？", "options": [{"key": "A", "text": "400立方公分"}, {"key": "B", "text": "1200立方公分"}, {"key": "C", "text": "7200立方公分"}, {"key": "D", "text": "1600立方公分"}], "answer": "D", "explanation": {"keyCondition": "鐵球體積=容器還能裝的空間＋溢出的水量。", "formulaSteps": "①容器容積：30x20x12=7200立方公分。\n②還能裝：7200-6000=1200立方公分。\n③鐵球體積：1200＋400=1600（立方公分）。", "trapWarning": "溢出的400只是超出部分；鐵球先填滿剩下的1200空間，才開始溢出。"}}]},
+      "m25thu": {"id": "m25thu", "title": "第25堂週四・翻轉溢出壓軸", "sheetTitle": "數學第25堂週四-翻轉溢出壓軸", "subtitle": "壓軸題先找不變的量：水量不變、底面積改變，水深就跟著改變。", "defaultMinutes": 15, "caseLabel": "CASE FILE 25・容積與容器水深", "unitNote": "先找不變的水量，再分段計算", "questions": [{"id": "m25-thu-1", "concept": "密閉容器翻轉水深", "shortSummary": "60x30x40水深25翻轉後水深", "hasHints": true, "prompt": "一個密閉長方體容器，內部長60公分、寬30公分、高40公分，裝水後水深25公分（底面是60x30）。如果把容器翻轉成底面40x30，水深是多少公分？", "options": [{"key": "A", "text": "25公分"}, {"key": "B", "text": "37.5公分"}, {"key": "C", "text": "15公分"}, {"key": "D", "text": "50公分"}], "answer": "B", "explanation": {"keyCondition": "水量不變：舊底面積x舊水深=新底面積x新水深。", "formulaSteps": "①水量：60x30x25=45000（立方公分）。\n②新水深：45000÷(40x30)=45000÷1200=37.5（公分）。", "trapWarning": "翻轉後先確認哪一面變成底面；水量不變是關鍵。"}, "hint1": "翻轉後水量不變，改變的是底面積。", "hint2": "先算水量=60x30x25，再除以新底面積40x30。"}, {"id": "m25-thu-2", "concept": "木棒逐支放入溢出", "shortSummary": "10x10x40水深15放3支5x5木棒溢出多少", "hasHints": true, "prompt": "長方體容器內部長10公分、寬10公分、高40公分，裝水深15公分。依次將3支底面5x5公分、高50公分的木棒垂直沉入到底，會溢出多少立方公分的水？", "options": [{"key": "A", "text": "0立方公分"}, {"key": "B", "text": "250立方公分"}, {"key": "C", "text": "500立方公分"}, {"key": "D", "text": "750立方公分"}], "answer": "C", "explanation": {"keyCondition": "先算原水量，再算放木棒後最多能裝多少水。", "formulaSteps": "①原水量：10x10x15=1500（立方公分）。\n②3支木棒占底面積：5x5x3=75，剩下100-75=25（平方公分）。\n③最多裝水：25x40=1000（立方公分）。\n④溢出：1500-1000=500（立方公分）。", "trapWarning": "木棒比容器高，沉到底後占滿整個高度；要用剩下的底面積算容量。"}, "hint1": "木棒占掉底面積，水只能待在剩下的面積裡。", "hint2": "3支木棒占底面積75，剩下25；最多裝25x40的水。"}, {"id": "m25-thu-3", "concept": "階梯容器分段水量", "shortSummary": "下層12x10x4上層5x10水深6水量多少毫升", "hasHints": false, "prompt": "一個上窄下寬的容器：下層長12公分、寬10公分、高4公分；上層長5公分、寬10公分。注入水使水深達6公分，請分段算出水量是多少毫升？", "options": [{"key": "A", "text": "720毫升"}, {"key": "B", "text": "580毫升"}, {"key": "C", "text": "480毫升"}, {"key": "D", "text": "600毫升"}], "answer": "B", "explanation": {"keyCondition": "水深超過下層高度，要分下層和上層兩段算。", "formulaSteps": "①下層裝滿：12x10x4=480（立方公分）。\n②上層水深：6-4=2（公分），水量5x10x2=100（立方公分）。\n③總水量：480＋100=580立方公分=580毫升。", "trapWarning": "不能直接用下層底面積乘6公分，因為上層變窄了；階梯題一定要分段。"}}]},
       mon: {
         id: "mon",
         title: "週一・視覺化破題",
@@ -527,7 +555,7 @@
     // ==========================================
     // 2. 狀態管理與專注計時引擎
     // ==========================================
-    let currentTab = "mon";
+    let currentTab = "m25mon";
     let timerInterval = null;
 
     function createDayState(dayKey) {
@@ -560,7 +588,7 @@
     }
 
     const dayStates = {};
-    ["mon", "tue", "wed", "thu"].forEach((dayKey) => {
+    ["m25mon", "m25tue", "m25wed", "m25thu", "mon", "tue", "wed", "thu"].forEach((dayKey) => {
       dayStates[dayKey] = createDayState(dayKey);
     });
 
@@ -973,7 +1001,7 @@
 
     // 重新整理後若有未確認同步的戰報，回到 final 畫面並保留重新同步按鈕。
     function restorePendingSyncs() {
-      ["mon", "tue", "wed", "thu"].forEach((dayKey) => {
+      ["m25mon", "m25tue", "m25wed", "m25thu", "mon", "tue", "wed", "thu"].forEach((dayKey) => {
         let saved = null;
         try {
           const raw = localStorage.getItem(pendingSyncStorageKey(dayKey));
@@ -1050,7 +1078,7 @@
       const totalQ = dayInfo.questions.length;
       const wrongConcepts = st.wrongIndices.map((i) => dayInfo.questions[i].concept).join("、") || "無";
       const burpeeNote = st.distractCount > 5 ? "⚠️分心超標需波比跳10下" : "專注達標";
-      let summary = `【吟珞第24堂戰情】${dayInfo.title}｜預估${st.estMinutes}分/實耗${formatTime(st.elapsedSeconds)}｜初測${st.firstScore}/${totalQ}→覆盤${st.retryScore}/${totalQ}｜分心${st.distractCount}次(${burpeeNote})｜排雷：${wrongConcepts}`;
+      let summary = `【吟珞數學戰情】${dayInfo.title}｜預估${st.estMinutes}分/實耗${formatTime(st.elapsedSeconds)}｜初測${st.firstScore}/${totalQ}→覆盤${st.retryScore}/${totalQ}｜分心${st.distractCount}次(${burpeeNote})｜排雷：${wrongConcepts}`;
       if (summary.length > 150) summary = summary.slice(0, 147) + "...";
 
       const ta = document.createElement("textarea");
@@ -1076,7 +1104,7 @@
             <div class="flex items-center justify-between border-b-2 border-slate-200 pb-4">
               <div>
                 <span class="inline-block px-3 py-1 rounded-full bg-slate-900 text-amber-400 text-xs font-extrabold tracking-wider">
-                  CASE FILE 24・圓與扇形的面積
+                  ${dayInfo.caseLabel || "CASE FILE 24・圓與扇形的面積"}
                 </span>
                 <h2 class="text-2xl sm:text-3xl font-black text-slate-900 mt-2">${dayInfo.title}</h2>
                 <p class="text-sm sm:text-base text-slate-600 mt-1">${dayInfo.subtitle}</p>
@@ -1087,7 +1115,7 @@
             <div class="my-6 bg-amber-50/90 border-2 border-amber-300 rounded-2xl p-5">
               <h3 class="text-base font-extrabold text-amber-950">⏱️ 偵探專注契約：設定預估破案時間</h3>
               <p class="text-xs sm:text-sm text-amber-900/80 mt-1">
-                本卷共有 <strong>${dayInfo.questions.length} 道案件</strong>（圓周率統一以 3.14 計算）。按下開始後將啟動正計時與視窗切換偵測，離開視窗超過 5 次需執行 10 下波比跳！
+                本卷共有 <strong>${dayInfo.questions.length} 道案件</strong>（${dayInfo.unitNote || "圓周率統一以 3.14 計算"}）。按下開始後將啟動正計時與視窗切換偵測，離開視窗超過 5 次需執行 10 下波比跳！
               </p>
               <div class="mt-4 flex items-center justify-center gap-4">
                 <button onclick="adjustEstMinutes('${dayKey}', -1)" class="w-12 h-12 rounded-2xl bg-white hover:bg-amber-100 border-2 border-amber-400 text-amber-900 text-2xl font-black shadow">－</button>
@@ -1359,7 +1387,8 @@
 
     window.addEventListener("DOMContentLoaded", () => {
       restorePendingSyncs();
-      switchDayTab("mon");
+      const pendingDay = ["m25mon", "m25tue", "m25wed", "m25thu", "mon", "tue", "wed", "thu"].find((k) => dayStates[k].phase === "final" && dayStates[k].syncState === "failed");
+      switchDayTab(pendingDay || "m25mon");
     });
   </script>
 </body>
