@@ -1,0 +1,1246 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>數學豬探長｜第 24 堂：圓與扇形的面積（週一至週四偵查破案版）</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet" />
+  <style>
+    body {
+      font-family: 'Noto Sans TC', 'Inter', sans-serif;
+      background-color: #0f172a;
+      color: #f8fafc;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    /* 護眼偵探檔案紙張質感 */
+    .dossier-paper {
+      background-color: #fffbf2;
+      color: #1e293b;
+      background-image: radial-gradient(#e2e8f0 0.8px, transparent 0.8px);
+      background-size: 16px 16px;
+    }
+
+    /* 乾淨HTML/CSS直式分數排版 */
+    .frac {
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      vertical-align: middle;
+      line-height: 1.05;
+      margin: 0 3px;
+      font-weight: 800;
+    }
+    .frac-num {
+      border-bottom: 1.5px solid currentColor;
+      padding: 0 3px 1px;
+      font-size: 0.85em;
+    }
+    .frac-den {
+      padding: 1px 3px 0;
+      font-size: 0.85em;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- 頂部偵探事務所標題與專注狀態列 -->
+  <header class="bg-slate-900 border-b-2 border-amber-500/40 sticky top-0 z-40 shadow-2xl">
+    <div class="max-w-5xl mx-auto px-4 py-3 flex flex-col sm:flex-row items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div class="w-11 h-11 rounded-2xl bg-amber-500 text-slate-950 flex items-center justify-center text-2xl font-black shadow-lg border-2 border-amber-300 shrink-0">
+          🐷
+        </div>
+        <div>
+          <div class="flex flex-wrap items-center gap-2">
+            <span class="text-xs font-extrabold tracking-wider px-2.5 py-0.5 rounded-full bg-amber-500/20 text-amber-300 border border-amber-500/40">
+              吟珞私中數學檔案室
+            </span>
+            <span class="text-xs font-bold text-slate-400">第 24 堂・圓與扇形的面積（π＝3.14）</span>
+          </div>
+          <h1 class="text-base sm:text-xl font-black text-white tracking-wide mt-0.5">
+            數學豬探長｜週一至週四偵查破案版
+          </h1>
+        </div>
+      </div>
+
+      <!-- 無人盯場專注儀表板（作答中顯示） -->
+      <div id="focus-hud" class="hidden flex items-center gap-2 sm:gap-3 bg-slate-800/95 px-3.5 py-2 rounded-2xl border border-slate-700">
+        <div class="text-center px-2 border-r border-slate-700">
+          <div class="text-[11px] text-slate-400 font-bold">破案正計時</div>
+          <div id="hud-timer" class="text-base sm:text-lg font-mono font-black text-amber-400">00:00</div>
+        </div>
+        <div class="text-center px-2 border-r border-slate-700">
+          <div class="text-[11px] text-slate-400 font-bold">離開視窗</div>
+          <div id="hud-distract" class="text-base sm:text-lg font-mono font-black text-rose-400">0 次</div>
+        </div>
+        <button onclick="recordManualDistraction()" class="px-3 py-2 rounded-xl bg-rose-500/20 hover:bg-rose-500/30 active:scale-95 text-rose-300 border border-rose-500/40 text-xs font-extrabold transition">
+          +1 記錄分心
+        </button>
+      </div>
+    </div>
+
+    <!-- 4 個主分頁導覽列（週一至週四） -->
+    <nav class="max-w-5xl mx-auto px-3 pb-3 overflow-x-auto">
+      <div class="grid grid-cols-4 gap-1.5 sm:gap-2 min-w-[460px]">
+        <button onclick="switchDayTab('mon')" id="tab-mon" class="day-tab-btn py-2.5 px-2 rounded-xl text-xs sm:text-sm font-bold transition flex flex-col items-center justify-center border">
+          <span>週一・視覺化破題</span>
+          <span class="text-[11px] opacity-80 mt-0.5">3 關・割補與葉片</span>
+        </button>
+        <button onclick="switchDayTab('tue')" id="tab-tue" class="day-tab-btn py-2.5 px-2 rounded-xl text-xs sm:text-sm font-bold transition flex flex-col items-center justify-center border">
+          <span>週二・長文陷阱排雷</span>
+          <span class="text-[11px] opacity-80 mt-0.5">3 關・直徑與環帶</span>
+        </button>
+        <button onclick="switchDayTab('wed')" id="tab-wed" class="day-tab-btn py-2.5 px-2 rounded-xl text-xs sm:text-sm font-bold transition flex flex-col items-center justify-center border">
+          <span>週三・邏輯規律變形</span>
+          <span class="text-[11px] opacity-80 mt-0.5">4 關・手球日特訓</span>
+        </button>
+        <button onclick="switchDayTab('thu')" id="tab-thu" class="day-tab-btn py-2.5 px-2 rounded-xl text-xs sm:text-sm font-bold transition flex flex-col items-center justify-center border">
+          <span>週四・逆推與跨單元</span>
+          <span class="text-[11px] opacity-80 mt-0.5">3 關・逆推與速率</span>
+        </button>
+      </div>
+    </nav>
+  </header>
+
+  <!-- 輕量提示 Toast -->
+  <div id="toast-box" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 hidden px-5 py-3 rounded-2xl bg-slate-900 text-amber-300 border-2 border-amber-400 shadow-2xl text-sm font-black flex items-center gap-2 transition-all">
+    <span id="toast-icon">🔔</span>
+    <span id="toast-msg">提示訊息</span>
+  </div>
+
+  <!-- 主工作區 -->
+  <main class="flex-1 max-w-5xl w-full mx-auto px-3 sm:px-5 py-5">
+    <!-- 314 乘法表速查錦囊（可收合） -->
+    <div class="mb-4 max-w-3xl mx-auto">
+      <details class="rounded-2xl bg-slate-800/90 border border-amber-500/40 px-4 py-3 shadow-lg">
+        <summary class="text-xs sm:text-sm font-black text-amber-300 cursor-pointer select-none flex items-center justify-between">
+          <span>🧰 豬探長秘密武器：314 乘法表與常用角度速查錦囊（點擊展開／收合）</span>
+          <span class="text-[11px] text-slate-400">π ＝ 3.14</span>
+        </summary>
+        <div class="mt-3 pt-2.5 border-t border-slate-700 grid grid-cols-3 sm:grid-cols-5 gap-2 text-xs font-mono font-bold text-slate-200">
+          <div class="bg-slate-900/70 px-2.5 py-1.5 rounded-lg">314×2 = <span class="text-amber-300">628</span></div>
+          <div class="bg-slate-900/70 px-2.5 py-1.5 rounded-lg">314×3 = <span class="text-amber-300">942</span></div>
+          <div class="bg-slate-900/70 px-2.5 py-1.5 rounded-lg">314×4 = <span class="text-amber-300">1256</span></div>
+          <div class="bg-slate-900/70 px-2.5 py-1.5 rounded-lg">314×5 = <span class="text-amber-300">1570</span></div>
+          <div class="bg-slate-900/70 px-2.5 py-1.5 rounded-lg">314×6 = <span class="text-amber-300">1884</span></div>
+          <div class="bg-slate-900/70 px-2.5 py-1.5 rounded-lg">314×7 = <span class="text-amber-300">2198</span></div>
+          <div class="bg-slate-900/70 px-2.5 py-1.5 rounded-lg">314×8 = <span class="text-amber-300">2512</span></div>
+          <div class="bg-slate-900/70 px-2.5 py-1.5 rounded-lg">314×9 = <span class="text-amber-300">2826</span></div>
+          <div class="bg-slate-900/70 px-2.5 py-1.5 rounded-lg">72° = <span class="text-sky-300">1/5 圓</span></div>
+          <div class="bg-slate-900/70 px-2.5 py-1.5 rounded-lg">120° = <span class="text-sky-300">1/3 圓</span></div>
+        </div>
+        <div class="mt-2.5 text-xs text-slate-300 font-bold flex flex-wrap gap-4">
+          <span>📐 圓面積 ＝ 半徑 × 半徑 × 3.14</span>
+          <span>🍕 扇形面積 ＝ 半徑 × 半徑 × 3.14 × (圓心角 ÷ 360°)</span>
+        </div>
+      </details>
+    </div>
+
+    <!-- 週一至週四互動闖關區 -->
+    <div id="interactive-stage"></div>
+  </main>
+
+  <script>
+    // ==========================================
+    // 1. 題庫資料庫（圓周率統一以 3.14 計算，全部雙重驗算精準無誤）
+    // ==========================================
+    // 與清單、國文大富翁共用的 Apps Script 後台（recordActivity 寫入戰情表並自動勾選數學互動）。
+    const GAS_ENDPOINT_URL = "https://script.google.com/macros/s/AKfycbw9KB8ZS-fLndh_YNTwaMf9hBGebMVSFmSuvqMDffPDKY_ps4r7zFR56c7EvVEjuM1Z/exec";
+
+    const SVG_HATCH_DEF = `
+      <defs>
+        <pattern id="diagHatch" width="8" height="8" patternTransform="rotate(45 0 0)" patternUnits="userSpaceOnUse">
+          <line x1="0" y1="0" x2="0" y2="8" stroke="#f59e0b" stroke-width="2.5" />
+        </pattern>
+      </defs>
+    `;
+
+    const WEEK_DATA = {
+      mon: {
+        id: "mon",
+        title: "週一・視覺化破題",
+        sheetTitle: "數學週一-圓與扇形面積-視覺化破題",
+        subtitle: "運用「重疊扣除」與「割補移位」，一眼看穿複雜斜線的真實面積！",
+        defaultMinutes: 15,
+        questions: [
+          {
+            id: "mon-1",
+            concept: "正方形內「葉片」面積割補",
+            shortSummary: "邊長10公分正方形內兩1/4圓重疊葉片，求葉片面積",
+            hasHints: true,
+            hint1: "先算 1 個 1/4 圓的面積，再想一想它跟「一半正方形（直角三角形）」之間的差額是什麼？",
+            hint2: "半片葉子 ＝（1/4 圓面積 － 正方形面積的一半）；整片葉子 ＝ 半片葉子 × 2。",
+            prompt: "如圖，邊長 10 公分的正方形中，分別以對角頂點為圓心、10 公分為半徑畫兩個 1/4 圓，重疊處形成斜線「葉片」區域。請問這片斜線葉片的面積是多少平方公分？（圓周率以 3.14 計算）",
+            svgDiagram: `
+              <div class="my-4 p-4 bg-white rounded-2xl border-2 border-slate-200 shadow-inner flex flex-col items-center">
+                <div class="text-xs font-extrabold text-slate-500 mb-2">【第 1 案幾何現場圖・圓周率以 3.14 計算】</div>
+                <svg viewBox="0 0 220 200" class="w-56 max-w-full h-auto select-none">
+                  ${SVG_HATCH_DEF}
+                  <rect x="35" y="15" width="140" height="140" fill="none" stroke="#334155" stroke-width="2.5" />
+                  <path d="M 175 15 A 140 140 0 0 0 35 155 A 140 140 0 0 0 175 15 Z" fill="url(#diagHatch)" fill-opacity="0.5" stroke="#dc2626" stroke-width="2.8" />
+                  <text x="105" y="178" text-anchor="middle" font-size="13" font-weight="bold" fill="#0f172a">邊長 10 cm</text>
+                </svg>
+              </div>
+            `,
+            options: [
+              { key: "A", text: "31.4 平方公分" },
+              { key: "B", text: "57 平方公分" },
+              { key: "C", text: "78.5 平方公分" },
+              { key: "D", text: "21.5 平方公分" }
+            ],
+            answer: "B",
+            explanation: {
+              keyCondition: "正方形邊長 ＝ 10 公分，也是兩個 1/4 圓的半徑。",
+              formulaSteps: "① 1 個 1/4 圓面積：10 × 10 × 3.14 ÷ 4 ＝ 78.5（平方公分）。\n② 半個正方形（直角三角形）：10 × 10 ÷ 2 ＝ 50（平方公分）。\n③ 半片葉片面積：78.5 － 50 ＝ 28.5（平方公分）。\n④ 整片葉片面積：28.5 × 2 ＝ 57（平方公分）。",
+              trapWarning: "也可以直接記「兩扇形相加減正方形」：10×10×3.14÷2 － 10×10 ＝ 157 － 100 ＝ 57 平方公分！"
+            }
+          },
+          {
+            id: "mon-2",
+            concept: "正方形減去四個 1/4 圓（四角星面積）",
+            shortSummary: "邊長12公分正方形，四角各畫半徑6公分1/4圓，求中央四角星面積",
+            hasHints: true,
+            hint1: "看看正方形四個角落被切掉的「四個 1/4 圓」，如果把它們拼在一起，會變成幾個完整的圓？",
+            hint2: "中央斜線四角星面積 ＝ 正方形面積 － 1 個半徑 6 公分的完整圓面積。",
+            prompt: "如圖，在邊長 12 公分的正方形四個角落，各畫一個半徑 6 公分的 1/4 圓，中央圍成一塊斜線「四角星」區域。請問這塊中央四角星的面積是多少平方公分？（圓周率以 3.14 計算）",
+            svgDiagram: `
+              <div class="my-4 p-4 bg-white rounded-2xl border-2 border-slate-200 shadow-inner flex flex-col items-center">
+                <div class="text-xs font-extrabold text-slate-500 mb-2">【第 2 案幾何現場圖・圓周率以 3.14 計算】</div>
+                <svg viewBox="0 0 220 200" class="w-56 max-w-full h-auto select-none">
+                  ${SVG_HATCH_DEF}
+                  <!-- 正方形左上(35,15) 邊長 140，半徑 70 -->
+                  <rect x="35" y="15" width="140" height="140" fill="url(#diagHatch)" fill-opacity="0.5" stroke="#334155" stroke-width="2.5" />
+                  <path d="M 35 15 L 105 15 A 70 70 0 0 1 35 85 Z" fill="#ffffff" stroke="#334155" stroke-width="2" />
+                  <path d="M 175 15 L 175 85 A 70 70 0 0 1 105 15 Z" fill="#ffffff" stroke="#334155" stroke-width="2" />
+                  <path d="M 175 155 L 105 155 A 70 70 0 0 1 175 85 Z" fill="#ffffff" stroke="#334155" stroke-width="2" />
+                  <path d="M 35 155 L 35 85 A 70 70 0 0 1 105 155 Z" fill="#ffffff" stroke="#334155" stroke-width="2" />
+                  <text x="105" y="178" text-anchor="middle" font-size="13" font-weight="bold" fill="#0f172a">邊長 12 cm（角圓半徑 6 cm）</text>
+                </svg>
+              </div>
+            `,
+            options: [
+              { key: "A", text: "30.96 平方公分" },
+              { key: "B", text: "113.04 平方公分" },
+              { key: "C", text: "36 平方公分" },
+              { key: "D", text: "50.24 平方公分" }
+            ],
+            answer: "A",
+            explanation: {
+              keyCondition: "四個角落的 1/4 圓合起來剛好是 1 個半徑 6 公分的完整圓。",
+              formulaSteps: "① 正方形面積：12 × 12 ＝ 144（平方公分）。\n② 4 個 1/4 圓總面積：6 × 6 × 3.14 ＝ 36 × 3.14 ＝ 113.04（平方公分）。\n③ 中央四角星面積：144 － 113.04 ＝ 30.96（平方公分）。",
+              trapWarning: "題目問的是中央斜線區域，別算出整圓面積 113.04 就直接選 B 囉！"
+            }
+          },
+          {
+            id: "mon-3",
+            concept: "等腰直角三角形與半圓重疊割補法",
+            shortSummary: "直徑20公分半圓與兩股20公分等腰直角三角形重疊，求斜線總面積",
+            hasHints: false,
+            prompt: "如圖，一個直徑 20 公分的半圓與一個兩股長皆為 20 公分的等腰直角三角形重疊在一起（參考講義 P.55 例題 9）。請問圖中兩塊斜線區域的總面積是多少平方公分？（圓周率以 3.14 計算）",
+            svgDiagram: `
+              <div class="my-4 p-4 bg-white rounded-2xl border-2 border-slate-200 shadow-inner flex flex-col items-center">
+                <div class="text-xs font-extrabold text-slate-500 mb-2">【第 3 案獨立破案圖・割補平移】</div>
+                <svg viewBox="0 0 240 205" class="w-60 max-w-full h-auto select-none">
+                  ${SVG_HATCH_DEF}
+                  <!-- 底邊 (40,165) 到 (200,165) 長160(20cm), 右高 (200,165) 到 (200,5) -->
+                  <!-- 交點在 (120, 85) -->
+                  <!-- 半圓參考線 -->
+                  <path d="M 40 165 A 80 80 0 0 1 200 165 Z" fill="#ffffff" stroke="#334155" stroke-width="2" />
+                  <!-- 等腰直角三角形參考線 -->
+                  <polygon points="40,165 200,165 200,5" fill="none" stroke="#334155" stroke-width="2" />
+                  <!-- 左斜線弓形: (40,165) 到 (120,85) -->
+                  <path d="M 40 165 A 80 80 0 0 1 120 85 L 40 165 Z" fill="url(#diagHatch)" fill-opacity="0.55" stroke="#dc2626" stroke-width="2.2" />
+                  <!-- 右斜線曲邊三角: (120,85) -> (200,5) -> (200,165) -> 沿圓弧回 (120,85) -->
+                  <path d="M 120 85 L 200 5 L 200 165 A 80 80 0 0 0 120 85 Z" fill="url(#diagHatch)" fill-opacity="0.55" stroke="#dc2626" stroke-width="2.2" />
+                  <text x="120" y="186" text-anchor="middle" font-size="13" font-weight="bold" fill="#0f172a">直徑 20 cm</text>
+                  <text x="218" y="95" text-anchor="middle" font-size="12" font-weight="bold" fill="#0f172a">20 cm</text>
+                </svg>
+              </div>
+            `,
+            options: [
+              { key: "A", text: "157 平方公分" },
+              { key: "B", text: "200 平方公分" },
+              { key: "C", text: "100 平方公分" },
+              { key: "D", text: "57 平方公分" }
+            ],
+            answer: "C",
+            explanation: {
+              keyCondition: "兩塊斜線區域透過「割補旋轉」，剛好可以拼成整個等腰直角三角形的一半！",
+              formulaSteps: "① 等腰直角三角形總面積：20 × 20 ÷ 2 ＝ 200（平方公分）。\n② 把左上方半圓的斜線弓形割下來，補到右下角的空白處，斜線總面積剛好等於三角形面積的一半：\n   200 ÷ 2 ＝ 100（平方公分）。",
+              trapWarning: "完全不需要去算 3.14！看到對稱重疊先想「能不能割補搬家變成直線圖形」，能省下大量計算時間。"
+            }
+          }
+        ]
+      },
+      tue: {
+        id: "tue",
+        title: "週二・長文陷阱排雷",
+        sheetTitle: "數學週二-圓與扇形面積-長文陷阱排雷",
+        subtitle: "長文題最愛藏「直徑偷換半徑」與「多餘干擾條件」，拿放大鏡抓出來！",
+        defaultMinutes: 15,
+        questions: [
+          {
+            id: "tue-1",
+            concept: "正方形扣圓形水池（直徑陷阱）",
+            shortSummary: "邊長20m正方形廣場中央有直徑10m圓形水池，求周圍紅磚步道面積",
+            hasHints: true,
+            hint1: "圈出關鍵詞：「直徑 10 公尺」。算圓面積時要用「半徑」乘半徑，千萬不要直接拿 10 去乘！",
+            hint2: "紅磚步道面積 ＝ 正方形廣場面積 － 圓形水池面積（半徑 ＝ 10 ÷ 2 ＝ 5 公尺）。",
+            prompt: "偵探社在邊長 20 公尺的正方形廣場正中央，建了一座「直徑 10 公尺」的圓形水池，水池周圍鋪設防滑紅磚步道。請問紅磚步道的實際面積是多少平方公尺？（圓周率以 3.14 計算）",
+            options: [
+              { key: "A", text: "321.5 平方公尺" },
+              { key: "B", text: "86 平方公尺" },
+              { key: "C", text: "368.6 平方公尺" },
+              { key: "D", text: "78.5 平方公尺" }
+            ],
+            answer: "A",
+            explanation: {
+              keyCondition: "正方形邊長 20 公尺；圓形水池直徑 10 公尺，所以半徑 ＝ 10 ÷ 2 ＝ 5 公尺。",
+              formulaSteps: "① 正方形廣場面積：20 × 20 ＝ 400（平方公尺）。\n② 圓形水池面積：5 × 5 × 3.14 ＝ 25 × 3.14 ＝ 78.5（平方公尺）。\n③ 紅磚步道面積：400 － 78.5 ＝ 321.5（平方公尺）。",
+              trapWarning: "如果誤把直徑 10 當半徑算，會算出 314 而得到 86（選項 B），這是長文題最常見的失分陷阱！"
+            }
+          },
+          {
+            id: "tue-2",
+            concept: "轉角綁羊扇形面積＋干擾條件排除",
+            shortSummary: "6m繩子綁山羊在10m正方形轉角木樁，旁有2m鐵鍊裝飾，求吃草面積",
+            hasHints: true,
+            hint1: "圈出無關的障眼法：「2 公尺的鐵鍊裝飾」只是裝飾品，跟山羊活動範圍無關喔！",
+            hint2: "山羊綁在正方形的「轉角木樁」上，只能走草地內側（角度為 90° 的 1/4 圓），半徑是 6 公尺。",
+            prompt: "農夫用一條長 6 公尺的繩子，把一隻山羊綁在邊長 10 公尺的正方形草地「轉角木樁」上；木樁旁邊另外掛了一條 2 公尺長的鐵鍊當裝飾，但山羊只能待在草地內側活動。請問山羊最多能吃到多少平方公尺的草？（圓周率以 3.14 計算）",
+            options: [
+              { key: "A", text: "28.26 平方公尺" },
+              { key: "B", text: "113.04 平方公尺" },
+              { key: "C", text: "56.52 平方公尺" },
+              { key: "D", text: "12.56 平方公尺" }
+            ],
+            answer: "A",
+            explanation: {
+              keyCondition: "活動範圍為半徑 6 公尺、圓心角 90° 的 1/4 圓（因為 6 公尺小於邊長 10 公尺，不會繞到轉角外）。",
+              formulaSteps: "① 排除干擾條件：「2 公尺鐵鍊裝飾」不用計算。\n② 1/4 圓吃草面積：6 × 6 × 3.14 × 1/4 ＝ 9 × 3.14 ＝ 28.26（平方公尺）。",
+              trapWarning: "忘記乘以 1/4 會選成整圓 113.04（選項 B），看到「轉角」一定要想到 90° 是 1/4 圓！"
+            }
+          },
+          {
+            id: "tue-3",
+            concept: "圓形直徑與剩餘扇形面積",
+            shortSummary: "直徑30cm圓形披薩切走120°扇形，求剩下披薩面積",
+            hasHints: false,
+            prompt: "有一塊「直徑 30 公分」的圓形特大號披薩，豬探長切走了一個圓心角 120 度的扇形享用。請問「剩下的披薩」面積是多少平方公分？（圓周率以 3.14 計算）",
+            options: [
+              { key: "A", text: "471 平方公分" },
+              { key: "B", text: "235.5 平方公分" },
+              { key: "C", text: "706.5 平方公分" },
+              { key: "D", text: "1884 平方公分" }
+            ],
+            answer: "A",
+            explanation: {
+              keyCondition: "直徑 30 公分 → 半徑 ＝ 15 公分；切走 120° 後，剩下圓心角 ＝ 360° － 120° ＝ 240°（占 2/3 圓）。",
+              formulaSteps: "① 完整圓面積：15 × 15 × 3.14 ＝ 225 × 3.14 ＝ 706.5（平方公分）。\n② 剩下 2/3 圓面積：706.5 × 2/3 ＝ 235.5 × 2 ＝ 471（平方公分）。",
+              trapWarning: "選項 B（235.5）是「切走的那一塊」，題目問的是「剩下的披薩」，讀題時要把最後一句圈起來！"
+            }
+          }
+        ]
+      },
+      wed: {
+        id: "wed",
+        title: "週三・邏輯規律變形",
+        sheetTitle: "數學週三-圓與扇形面積-邏輯規律變形",
+        subtitle: "手球日輕量高能訓練！結合定義新運算、同心圓環與精準排雷講義 P.58 錯題。",
+        defaultMinutes: 15,
+        questions: [
+          {
+            id: "wed-1",
+            concept: "定義新運算 × 扇形面積",
+            shortSummary: "定義 A☆B 為半徑A、圓心角B°扇形面積，求 10☆72",
+            hasHints: true,
+            hint1: "把 A ＝ 10（半徑）、B ＝ 72（圓心角）直接代入扇形面積公式！",
+            hint2: "先約分角度：72° ÷ 360° ＝ 1/5，再計算 10 × 10 × 3.14 × 1/5。",
+            prompt: "豬探長發明了一種新運算符號「☆」，規定『A ☆ B』代表：半徑為 A 公分、圓心角為 B 度的扇形面積。請問「10 ☆ 72」的結果是多少平方公分？（圓周率以 3.14 計算）",
+            options: [
+              { key: "A", text: "62.8 平方公分" },
+              { key: "B", text: "31.4 平方公分" },
+              { key: "C", text: "157 平方公分" },
+              { key: "D", text: "78.5 平方公分" }
+            ],
+            answer: "A",
+            explanation: {
+              keyCondition: "10 ☆ 72 ＝ 半徑 10 公分、圓心角 72° 的扇形面積。",
+              formulaSteps: "① 圓心角比例：72 ÷ 360 ＝ 1/5。\n② 扇形面積：10 × 10 × 3.14 × 1/5 ＝ 314 ÷ 5 ＝ 62.8（平方公分）。",
+              trapWarning: "背熟「72° ＝ 1/5 圓」可以讓計算速度提升三倍！"
+            }
+          },
+          {
+            id: "wed-2",
+            concept: "同心圓環面積巧算",
+            shortSummary: "三同心圓半徑2、4、6cm，求最外圈(4到6之間)圓環面積",
+            hasHints: true,
+            hint1: "圓環面積 ＝「外圓面積 － 內圓面積」，可以利用乘法分配律先把 3.14 提出來！",
+            hint2: "最外圈半徑是 6 公分與 4 公分：先算 (6×6 － 4×4)，再乘以 3.14。",
+            prompt: "觀察三個同心圓，最小圓半徑是 2 公分，往外每一圈半徑都增加 2 公分（依序為 2、4、6 公分）。請問最外圈（半徑 4 公分到 6 公分之間）的「圓環」面積是多少平方公分？（圓周率以 3.14 計算）",
+            options: [
+              { key: "A", text: "62.8 平方公分" },
+              { key: "B", text: "37.68 平方公分" },
+              { key: "C", text: "113.04 平方公分" },
+              { key: "D", text: "50.24 平方公分" }
+            ],
+            answer: "A",
+            explanation: {
+              keyCondition: "外圓半徑 ＝ 6 公分，內圓半徑 ＝ 4 公分。",
+              formulaSteps: "① 提出 3.14 巧算：(6 × 6 － 4 × 4) × 3.14 ＝ (36 － 16) × 3.14 ＝ 20 × 3.14 ＝ 62.8（平方公分）。",
+              trapWarning: "不要忘記「先平方再相減」，千萬不能算成 (6 － 4) × (6 － 4) × 3.14 ＝ 12.56！"
+            }
+          },
+          {
+            id: "wed-3",
+            concept: "正三角形三個頂點扇形拼接（精準排雷講義 P.58）",
+            shortSummary: "邊長12cm正三角形三頂點各畫半徑6cm圓弧，求三扇形面積總和",
+            hasHints: false,
+            prompt: "【精準排雷講義 P.58 第 4 題】一個邊長 12 公分的正三角形，分別以三個頂點為圓心、6 公分為半徑在三角形內部畫三個圓弧（彼此相切）。請問這三個圓弧扇形的面積「總和」是多少平方公分？（圓周率以 3.14 計算）",
+            svgDiagram: `
+              <div class="my-4 p-4 bg-white rounded-2xl border-2 border-slate-200 shadow-inner flex flex-col items-center">
+                <div class="text-xs font-extrabold text-slate-500 mb-2">【第 3 案獨立破案圖・正三角形內三扇形】</div>
+                <svg viewBox="0 0 240 200" class="w-56 max-w-full h-auto select-none">
+                  ${SVG_HATCH_DEF}
+                  <!-- 正三角形頂點: A(120, 20), B(40, 158.6), C(200, 158.6)，邊長 160，半徑 80 -->
+                  <polygon points="120,20 40,158.6 200,158.6" fill="none" stroke="#334155" stroke-width="2.5" />
+                  <!-- 頂點 A 扇形 -->
+                  <path d="M 120 20 L 80 89.3 A 80 80 0 0 0 160 89.3 Z" fill="url(#diagHatch)" fill-opacity="0.55" stroke="#dc2626" stroke-width="2" />
+                  <!-- 頂點 B 扇形 -->
+                  <path d="M 40 158.6 L 120 158.6 A 80 80 0 0 0 80 89.3 Z" fill="url(#diagHatch)" fill-opacity="0.55" stroke="#dc2626" stroke-width="2" />
+                  <!-- 頂點 C 扇形 -->
+                  <path d="M 200 158.6 L 160 89.3 A 80 80 0 0 0 120 158.6 Z" fill="url(#diagHatch)" fill-opacity="0.55" stroke="#dc2626" stroke-width="2" />
+                  <text x="120" y="180" text-anchor="middle" font-size="13" font-weight="bold" fill="#0f172a">正三角形邊長 12 cm（扇形半徑 6 cm）</text>
+                </svg>
+              </div>
+            `,
+            options: [
+              { key: "A", text: "56.52 平方公分" },
+              { key: "B", text: "113.04 平方公分" },
+              { key: "C", text: "37.68 平方公分" },
+              { key: "D", text: "226.08 平方公分" }
+            ],
+            answer: "A",
+            explanation: {
+              keyCondition: "正三角形三個內角各為 60°，三個角加起來剛好是 60° ＋ 60° ＋ 60° ＝ 180°（半個圓！）。",
+              formulaSteps: "① 三個扇形合起來 ＝ 半徑 6 公分的「半圓」。\n② 半圓面積：6 × 6 × 3.14 ÷ 2 ＝ 18 × 3.14 ＝ 56.52（平方公分）。",
+              trapWarning: "講義 P.58 曾錯在把半徑誤看成邊長 12 公分！記得彼此相切的扇形，半徑只有邊長的一半（6 公分）喔！"
+            }
+          },
+          {
+            id: "wed-4",
+            concept: "正方形內 4 個同大圓的縫隙規律",
+            shortSummary: "4個半徑5cm圓緊密排成2×2裝進20cm正方形，求沒被蓋住的縫隙面積",
+            hasHints: false,
+            prompt: "用 4 個半徑 5 公分的圓緊密排成 2×2 陣列，剛好裝進一個邊長 20 公分的正方形盒子裡。請問盒子內「沒被圓蓋住的縫隙」總面積是多少平方公分？（圓周率以 3.14 計算）",
+            options: [
+              { key: "A", text: "86 平方公分" },
+              { key: "B", text: "314 平方公分" },
+              { key: "C", text: "100 平方公分" },
+              { key: "D", text: "43 平方公分" }
+            ],
+            answer: "A",
+            explanation: {
+              keyCondition: "正方形邊長 20 公分；4 個圓的半徑均為 5 公分。",
+              formulaSteps: "① 正方形面積：20 × 20 ＝ 400（平方公分）。\n② 4 個圓的總面積：4 × (5 × 5 × 3.14) ＝ 100 × 3.14 ＝ 314（平方公分）。\n③ 縫隙總面積：400 － 314 ＝ 86（平方公分）。",
+              trapWarning: "神探規律：在邊長 20 公分的正方形裡排 1 個大圓、4 個中圓或 16 個小圓，所有圓的面積總和永遠都是 314，剩下的縫隙也永遠都是 86！"
+            }
+          }
+        ]
+      },
+      thu: {
+        id: "thu",
+        title: "週四・逆推與跨單元",
+        sheetTitle: "數學週四-圓與扇形面積-逆推與跨單元整合",
+        subtitle: "私中壓軸逆推訓練！由面積倒推角度與半徑，並結合周長與速率大整合。",
+        defaultMinutes: 15,
+        questions: [
+          {
+            id: "thu-1",
+            concept: "由扇形面積逆推圓心角",
+            shortSummary: "半徑10公分扇形面積157平方公分，求圓心角幾度",
+            hasHints: true,
+            hint1: "先算出半徑 10 公分的「完整圓面積」是多少平方公分。",
+            hint2: "看看 157 占完整圓面積的幾分之幾，再用 360° 乘以這個分數！",
+            prompt: "一個半徑為 10 公分的扇形，測得它的面積是 157 平方公分。請問這個扇形的圓心角是幾度？（圓周率以 3.14 計算）",
+            options: [
+              { key: "A", text: "180 度" },
+              { key: "B", text: "90 度" },
+              { key: "C", text: "120 度" },
+              { key: "D", text: "60 度" }
+            ],
+            answer: "A",
+            explanation: {
+              keyCondition: "半徑 ＝ 10 公分，扇形面積 ＝ 157 平方公分。",
+              formulaSteps: "① 完整圓面積：10 × 10 × 3.14 ＝ 314（平方公分）。\n② 扇形占全圓比例：157 ÷ 314 ＝ 1/2。\n③ 圓心角度數：360° × 1/2 ＝ 180（度）。",
+              trapWarning: "看到 157 就要立刻反應它是 314 的一半（1/2 圓）！"
+            }
+          },
+          {
+            id: "thu-2",
+            concept: "由扇形面積逆推半徑",
+            shortSummary: "圓心角90°扇形面積50.24平方公分，求半徑幾公分",
+            hasHints: true,
+            hint1: "圓心角 90° 是 1/4 個圓，先把 50.24 乘以 4 還原出「完整圓面積」。",
+            hint2: "算出整圓面積後除以 3.14 得到「半徑 × 半徑」，再想想哪兩個相同數字相乘等於這個數！",
+            prompt: "一個圓心角為 90 度的扇形，測得它的面積是 50.24 平方公分。請問這個扇形的半徑是多少公分？（圓周率以 3.14 計算）",
+            options: [
+              { key: "A", text: "8 公分" },
+              { key: "B", text: "4 公分" },
+              { key: "C", text: "16 公分" },
+              { key: "D", text: "6 公分" }
+            ],
+            answer: "A",
+            explanation: {
+              keyCondition: "90° ＝ 1/4 圓；扇形面積 ＝ 50.24 平方公分。",
+              formulaSteps: "① 還原完整圓面積：50.24 × 4 ＝ 200.96（平方公分）。\n② 求出半徑平方：200.96 ÷ 3.14 ＝ 64。\n③ 因為 8 × 8 ＝ 64，所以半徑 ＝ 8（公分）。",
+              trapWarning: "算出 64 時別衝動！64 是「半徑 × 半徑」，必須開根號找出 8 × 8 ＝ 64 才是真正的半徑。"
+            }
+          },
+          {
+            id: "thu-3",
+            concept: "跨單元大整合：圓面積 → 圓周長 → 速率",
+            shortSummary: "圓形噴水池面積314m²，分速31.4m繞一圈需幾分鐘",
+            hasHints: false,
+            prompt: "【第 22～24 堂跨單元大整合】一座圓形噴水池的「面積」是 314 平方公尺。吟珞沿著噴水池最外圍走一圈，她的「分速」是 31.4 公尺。請問她走完一圈需要幾分鐘？（圓周率以 3.14 計算）",
+            options: [
+              { key: "A", text: "2 分鐘" },
+              { key: "B", text: "1 分鐘" },
+              { key: "C", text: "4 分鐘" },
+              { key: "D", text: "10 分鐘" }
+            ],
+            answer: "A",
+            explanation: {
+              keyCondition: "由面積倒推半徑 → 算出直徑與圓周長 → 再用「距離 ÷ 速率」求時間。",
+              formulaSteps: "① 半徑平方：314 ÷ 3.14 ＝ 100 → 半徑 ＝ 10 公尺（直徑 ＝ 20 公尺）。\n② 噴水池外圍周長：20 × 3.14 ＝ 62.8（公尺）。\n③ 走完一圈時間：62.8 ÷ 31.4 ＝ 2（分鐘）。",
+              trapWarning: "這是私中極愛的壓軸連鎖題！把「面積、周長、速率」三個單元的公式一步一步接力就能完美破案。"
+            }
+          }
+        ]
+      }
+    };
+
+    // ==========================================
+    // 2. 狀態管理與專注計時引擎
+    // ==========================================
+    let currentTab = "mon";
+    let timerInterval = null;
+
+    const dayStates = {};
+    ["mon", "tue", "wed", "thu"].forEach((dayKey) => {
+      dayStates[dayKey] = {
+        phase: "setup", // setup | active | summary | retry | final
+        estMinutes: WEEK_DATA[dayKey].defaultMinutes,
+        elapsedSeconds: 0,
+        distractCount: 0,
+        currentQIndex: 0,
+        qStates: WEEK_DATA[dayKey].questions.map(() => ({
+          status: "pending", // pending | skipped | solved
+          selected: null,
+          isCorrect: null,
+          hintLevel: 0
+        })),
+        firstScore: 0,
+        wrongIndices: [],
+        retryQueue: [],
+        retryPointer: 0,
+        retrySelected: null,
+        retryChecked: false,
+        retryScore: 0,
+        syncState: "idle", // idle | syncing | success | failed
+        syncPayload: null,
+        syncError: "",
+        syncDuplicate: false
+      };
+    });
+
+    // 自動偵測視窗切換（防分心）
+    document.addEventListener("visibilitychange", () => {
+      if (document.hidden) {
+        const st = dayStates[currentTab];
+        if (st && (st.phase === "active" || st.phase === "retry")) {
+          st.distractCount += 1;
+          updateHud();
+        }
+      }
+    });
+
+    function showToast(msg, icon = "🔔") {
+      const box = document.getElementById("toast-box");
+      document.getElementById("toast-msg").textContent = msg;
+      document.getElementById("toast-icon").textContent = icon;
+      box.classList.remove("hidden");
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => box.classList.add("hidden"), 3200);
+    }
+
+    function formatTime(sec) {
+      const m = Math.floor(sec / 60);
+      const s = sec % 60;
+      return `${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}`;
+    }
+
+    function updateHud() {
+      const hud = document.getElementById("focus-hud");
+      const st = dayStates[currentTab];
+      if (st && (st.phase === "active" || st.phase === "retry")) {
+        hud.classList.remove("hidden");
+        document.getElementById("hud-timer").textContent = formatTime(st.elapsedSeconds);
+        document.getElementById("hud-distract").textContent = `${st.distractCount} 次`;
+      } else {
+        hud.classList.add("hidden");
+      }
+    }
+
+    function startTimerLoop() {
+      clearInterval(timerInterval);
+      timerInterval = setInterval(() => {
+        const st = dayStates[currentTab];
+        if (st && (st.phase === "active" || st.phase === "retry")) {
+          st.elapsedSeconds += 1;
+          const timerEl = document.getElementById("hud-timer");
+          if (timerEl) timerEl.textContent = formatTime(st.elapsedSeconds);
+        }
+      }, 1000);
+    }
+
+    function recordManualDistraction() {
+      const st = dayStates[currentTab];
+      if (!st) return;
+      st.distractCount += 1;
+      updateHud();
+      showToast(`已記錄 1 次分心（目前累計 ${st.distractCount} 次）`, "⚠️");
+    }
+
+    // ==========================================
+    // 3. 互動控制邏輯
+    // ==========================================
+    function switchDayTab(tabId) {
+      currentTab = tabId;
+      document.querySelectorAll(".day-tab-btn").forEach((btn) => {
+        btn.className = "day-tab-btn py-2.5 px-2 rounded-xl text-xs sm:text-sm font-bold transition flex flex-col items-center justify-center border bg-slate-800/80 text-slate-300 border-slate-700 hover:bg-slate-700";
+      });
+      const activeBtn = document.getElementById(`tab-${tabId}`);
+      if (activeBtn) {
+        activeBtn.className = "day-tab-btn py-2.5 px-2 rounded-xl text-xs sm:text-sm font-bold transition flex flex-col items-center justify-center border bg-amber-500 text-slate-950 border-amber-300 shadow-lg scale-[1.02]";
+      }
+      renderInteractiveDay(tabId);
+      updateHud();
+    }
+
+    function adjustEstMinutes(dayKey, delta) {
+      const st = dayStates[dayKey];
+      st.estMinutes = Math.max(5, Math.min(60, st.estMinutes + delta));
+      renderInteractiveDay(dayKey);
+    }
+
+    function startMission(dayKey) {
+      const st = dayStates[dayKey];
+      st.phase = "active";
+      st.currentQIndex = 0;
+      startTimerLoop();
+      updateHud();
+      renderInteractiveDay(dayKey);
+      showToast("偵查計時正式啟動！專注破案吧！", "🔍");
+    }
+
+    function jumpToQuestion(dayKey, idx) {
+      dayStates[dayKey].currentQIndex = idx;
+      renderInteractiveDay(dayKey);
+    }
+
+    function selectOption(dayKey, idx, optKey) {
+      const qSt = dayStates[dayKey].qStates[idx];
+      if (qSt.status === "solved") return;
+      qSt.selected = optKey;
+      renderInteractiveDay(dayKey);
+    }
+
+    function unlockHint(dayKey, idx, targetLevel) {
+      const qSt = dayStates[dayKey].qStates[idx];
+      if (targetLevel === 1 && qSt.hintLevel < 1) {
+        qSt.hintLevel = 1;
+        renderInteractiveDay(dayKey);
+      } else if (targetLevel === 2) {
+        if (qSt.hintLevel < 1) {
+          showToast("請先解鎖「💡 線索 1」才能開啟線索 2 喔！", "🔒");
+          return;
+        }
+        qSt.hintLevel = 2;
+        renderInteractiveDay(dayKey);
+      }
+    }
+
+    function submitQuestion(dayKey, idx) {
+      const st = dayStates[dayKey];
+      const qSt = st.qStates[idx];
+      const qData = WEEK_DATA[dayKey].questions[idx];
+      if (!qSt.selected) {
+        showToast("請先點選一個答案選項再按「確認偵辦」喔！", "☝️");
+        return;
+      }
+      qSt.status = "solved";
+      qSt.isCorrect = qSt.selected === qData.answer;
+      renderInteractiveDay(dayKey);
+    }
+
+    function skipQuestion(dayKey, idx) {
+      const st = dayStates[dayKey];
+      const qSt = st.qStates[idx];
+      if (qSt.status !== "solved") qSt.status = "skipped";
+      const total = st.qStates.length;
+      for (let offset = 1; offset <= total; offset++) {
+        const nextIdx = (idx + offset) % total;
+        if (st.qStates[nextIdx].status !== "solved") {
+          st.currentQIndex = nextIdx;
+          renderInteractiveDay(dayKey);
+          showToast(`已暫時略過第 ${idx + 1} 案，先偵辦第 ${nextIdx + 1} 案！`, "⚡");
+          return;
+        }
+      }
+      renderInteractiveDay(dayKey);
+    }
+
+    function finishInitialRound(dayKey) {
+      const st = dayStates[dayKey];
+      const unFinished = st.qStates.findIndex((q) => q.status !== "solved");
+      if (unFinished !== -1) {
+        st.currentQIndex = unFinished;
+        renderInteractiveDay(dayKey);
+        showToast(`還有案件尚未偵辦完成，已跳轉至第 ${unFinished + 1} 案！`, "📌");
+        return;
+      }
+      let correctCount = 0;
+      const wrongIdxList = [];
+      st.qStates.forEach((qSt, i) => {
+        if (qSt.isCorrect) correctCount += 1;
+        else wrongIdxList.push(i);
+      });
+      st.firstScore = correctCount;
+      st.wrongIndices = wrongIdxList;
+
+      if (wrongIdxList.length === 0) {
+        st.retryScore = correctCount;
+        st.phase = "final";
+        clearInterval(timerInterval);
+        updateHud();
+        sendReportToGoogleSheet(dayKey);
+      } else {
+        st.phase = "summary";
+        updateHud();
+      }
+      renderInteractiveDay(dayKey);
+    }
+
+    function startRetryChallenge(dayKey) {
+      const st = dayStates[dayKey];
+      st.phase = "retry";
+      st.retryQueue = [...st.wrongIndices];
+      st.retryPointer = 0;
+      st.retrySelected = null;
+      st.retryChecked = false;
+      st.retryScore = st.firstScore;
+      startTimerLoop();
+      updateHud();
+      renderInteractiveDay(dayKey);
+    }
+
+    function selectRetryOption(dayKey, optKey) {
+      const st = dayStates[dayKey];
+      if (st.retryChecked) return;
+      st.retrySelected = optKey;
+      renderInteractiveDay(dayKey);
+    }
+
+    function submitRetryQuestion(dayKey) {
+      const st = dayStates[dayKey];
+      if (!st.retrySelected) {
+        showToast("請先選擇一個重測答案！", "☝️");
+        return;
+      }
+      const realIdx = st.retryQueue[st.retryPointer];
+      const qData = WEEK_DATA[dayKey].questions[realIdx];
+      st.retryChecked = true;
+      if (st.retrySelected === qData.answer) {
+        st.retryScore += 1;
+      }
+      renderInteractiveDay(dayKey);
+    }
+
+    function nextRetryOrFinal(dayKey) {
+      const st = dayStates[dayKey];
+      if (st.retryPointer + 1 < st.retryQueue.length) {
+        st.retryPointer += 1;
+        st.retrySelected = null;
+        st.retryChecked = false;
+        renderInteractiveDay(dayKey);
+      } else {
+        st.phase = "final";
+        clearInterval(timerInterval);
+        updateHud();
+        sendReportToGoogleSheet(dayKey);
+        renderInteractiveDay(dayKey);
+      }
+    }
+
+    // ==========================================
+    // 3.5 戰報同步（JSONP recordActivity，明確確認後台回應）
+    // ==========================================
+    function taipeiNowParts(now) {
+      const parts = new Intl.DateTimeFormat("en-CA", {
+        timeZone: "Asia/Taipei", year: "numeric", month: "2-digit", day: "2-digit",
+        hour: "2-digit", minute: "2-digit", hour12: false
+      }).formatToParts(now || new Date());
+      const get = (t) => parts.find((x) => x.type === t).value;
+      let hour = get("hour");
+      if (hour === "24") hour = "00";
+      return {
+        date: `${get("year")}/${get("month")}/${get("day")}`,
+        time: `${hour}:${get("minute")}`
+      };
+    }
+
+    // Apps Script JSONP：GET ?action=...&payload=JSON&callback=fn，回傳 fn({ok:true,...})。
+    // 只有收到後台回應才算成功；逾時/載入失敗/ok:false 都 reject，讓呼叫端顯示失敗並可重試（不可 no-cors 假成功）。
+    function gasJsonp(action, payload, timeoutMs = 15000) {
+      return new Promise((resolve, reject) => {
+        const callbackName = `__gasCallback_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 10)}`;
+        const script = document.createElement("script");
+        let settled = false;
+        const cleanup = () => {
+          clearTimeout(timer);
+          try { delete window[callbackName]; } catch (e) { window[callbackName] = undefined; }
+          if (script.parentNode) script.parentNode.removeChild(script);
+        };
+        const fail = (message) => {
+          if (settled) return;
+          settled = true;
+          cleanup();
+          reject(new Error(message));
+        };
+        const timer = setTimeout(() => fail("連線逾時，後台沒有回應"), timeoutMs);
+        window[callbackName] = (response) => {
+          if (settled) return;
+          settled = true;
+          cleanup();
+          if (!response || typeof response !== "object") {
+            reject(new Error("後台回應格式不正確"));
+          } else if (response.ok === false) {
+            reject(new Error(response.error || response.message || "後台處理失敗"));
+          } else {
+            resolve(response);
+          }
+        };
+        script.onerror = () => fail("無法連線到後台");
+        script.src = `${GAS_ENDPOINT_URL}?action=${encodeURIComponent(action)}&payload=${encodeURIComponent(JSON.stringify(payload || {}))}&callback=${encodeURIComponent(callbackName)}`;
+        document.head.appendChild(script);
+      });
+    }
+
+    function optionLabel(qData, key) {
+      if (!key) return "未作答";
+      const opt = (qData.options || []).find((o) => o.key === key);
+      return opt ? `${key}. ${opt.text}` : String(key);
+    }
+
+    function buildActivityPayload(dayKey) {
+      const st = dayStates[dayKey];
+      const dayInfo = WEEK_DATA[dayKey];
+      const totalQ = dayInfo.questions.length;
+      const nowParts = taipeiNowParts(new Date());
+      const minutes = Math.max(1, Math.ceil(st.elapsedSeconds / 60));
+      const wrongItems = st.wrongIndices.map((idx) => {
+        const q = dayInfo.questions[idx];
+        const qSt = st.qStates[idx];
+        const exp = q.explanation || {};
+        const explanation = [exp.keyCondition, exp.formulaSteps, exp.trapWarning]
+          .filter(Boolean).join(" ");
+        return {
+          id: q.id,
+          source: dayInfo.sheetTitle,
+          concept: q.concept,
+          question: q.prompt || q.shortSummary || q.concept,
+          userAnswer: optionLabel(q, qSt.selected),
+          correctAnswer: optionLabel(q, q.answer),
+          errorType: qSt.hintLevel >= 2
+            ? "提示2後仍錯（觀念待確認）"
+            : qSt.hintLevel === 1
+              ? "提示1後仍錯（觀念或計算待確認）"
+              : "觀念或計算待確認",
+          explanation: explanation
+        };
+      });
+      return {
+        // 同一天同一 dayKey 穩定：重試/重做不重複寫入，後台 duplicate/alreadyRecorded 視為成功。
+        recordId: `math-pig|${nowParts.date}|${dayKey}|${dayInfo.sheetTitle}`,
+        date: nowParts.date,
+        subject: "數學",
+        activity: "數學豬探長",
+        activityId: "math-pig",
+        activityLabel: dayInfo.sheetTitle,
+        taskId: "pig_math_done",
+        title: dayInfo.sheetTitle,
+        answeredCount: totalQ,
+        totalCount: totalQ,
+        correctCount: Number(st.firstScore),
+        score: `${st.firstScore}/${totalQ}`,
+        firstScore: `${st.firstScore}/${totalQ}`,
+        retryScore: `${st.retryScore}/${totalQ}`,
+        minutes: minutes,
+        durationMinutes: minutes,
+        completedAt: nowParts.time,
+        distractCount: Number(st.distractCount),
+        estMinutes: Number(st.estMinutes),
+        wrongItems: wrongItems,
+        note: `數學豬探長 ${dayInfo.title}；初測 ${st.firstScore}/${totalQ}，覆盤 ${st.retryScore}/${totalQ}；預估 ${st.estMinutes} 分，實耗 ${formatTime(st.elapsedSeconds)}；分心 ${st.distractCount} 次；錯題 ${wrongItems.length} 題`
+      };
+    }
+
+    // 初測全對或覆盤結束（phase=final）時才呼叫。失敗保留同一 payload（含 recordId）供重試。
+    async function sendReportToGoogleSheet(dayKey) {
+      const st = dayStates[dayKey];
+      if (st.syncState === "syncing" || st.syncState === "success") return;
+      if (!st.syncPayload) st.syncPayload = buildActivityPayload(dayKey);
+      st.syncState = "syncing";
+      st.syncError = "";
+      if (currentTab === dayKey && st.phase === "final") renderInteractiveDay(dayKey);
+      try {
+        const response = await gasJsonp("recordActivity", st.syncPayload);
+        if (!response.recorded && !response.duplicate && !response.alreadyRecorded) {
+          throw new Error("後台未確認完成紀錄");
+        }
+        st.syncState = "success";
+        st.syncDuplicate = !!(response.duplicate || response.alreadyRecorded);
+      } catch (err) {
+        st.syncState = "failed";
+        st.syncError = (err && err.message) || "連線異常";
+      }
+      if (currentTab === dayKey && st.phase === "final") renderInteractiveDay(dayKey);
+    }
+
+    function retrySyncReport(dayKey) {
+      return sendReportToGoogleSheet(dayKey);
+    }
+
+    function copyBattleSummary(dayKey) {
+      const st = dayStates[dayKey];
+      const dayInfo = WEEK_DATA[dayKey];
+      const totalQ = dayInfo.questions.length;
+      const wrongConcepts = st.wrongIndices.map((i) => dayInfo.questions[i].concept).join("、") || "無";
+      const burpeeNote = st.distractCount > 5 ? "⚠️分心超標需波比跳10下" : "專注達標";
+      let summary = `【吟珞第24堂戰情】${dayInfo.title}｜預估${st.estMinutes}分/實耗${formatTime(st.elapsedSeconds)}｜初測${st.firstScore}/${totalQ}→覆盤${st.retryScore}/${totalQ}｜分心${st.distractCount}次(${burpeeNote})｜排雷：${wrongConcepts}`;
+      if (summary.length > 150) summary = summary.slice(0, 147) + "...";
+
+      const ta = document.createElement("textarea");
+      ta.value = summary;
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand("copy");
+      document.body.removeChild(ta);
+      showToast(`已複製戰情壓縮檔（共 ${summary.length} 字）！`, "📋");
+    }
+
+    // ==========================================
+    // 4. 渲染週一至週四互動畫面
+    // ==========================================
+    function renderInteractiveDay(dayKey) {
+      const container = document.getElementById("interactive-stage");
+      const dayInfo = WEEK_DATA[dayKey];
+      const st = dayStates[dayKey];
+
+      if (st.phase === "setup") {
+        container.innerHTML = `
+          <div class="dossier-paper rounded-3xl p-6 sm:p-8 shadow-2xl border-4 border-amber-500/60 max-w-2xl mx-auto">
+            <div class="flex items-center justify-between border-b-2 border-slate-200 pb-4">
+              <div>
+                <span class="inline-block px-3 py-1 rounded-full bg-slate-900 text-amber-400 text-xs font-extrabold tracking-wider">
+                  CASE FILE 24・圓與扇形的面積
+                </span>
+                <h2 class="text-2xl sm:text-3xl font-black text-slate-900 mt-2">${dayInfo.title}</h2>
+                <p class="text-sm sm:text-base text-slate-600 mt-1">${dayInfo.subtitle}</p>
+              </div>
+              <div class="text-4xl sm:text-5xl">🕵️‍♂️</div>
+            </div>
+
+            <div class="my-6 bg-amber-50/90 border-2 border-amber-300 rounded-2xl p-5">
+              <h3 class="text-base font-extrabold text-amber-950">⏱️ 偵探專注契約：設定預估破案時間</h3>
+              <p class="text-xs sm:text-sm text-amber-900/80 mt-1">
+                本卷共有 <strong>${dayInfo.questions.length} 道案件</strong>（圓周率統一以 3.14 計算）。按下開始後將啟動正計時與視窗切換偵測，離開視窗超過 5 次需執行 10 下波比跳！
+              </p>
+              <div class="mt-4 flex items-center justify-center gap-4">
+                <button onclick="adjustEstMinutes('${dayKey}', -1)" class="w-12 h-12 rounded-2xl bg-white hover:bg-amber-100 border-2 border-amber-400 text-amber-900 text-2xl font-black shadow">－</button>
+                <div class="px-6 py-3 rounded-2xl bg-white border-2 border-amber-500 text-center min-w-[140px]">
+                  <div class="text-3xl font-black text-slate-900">${st.estMinutes} <span class="text-base font-bold text-slate-500">分鐘</span></div>
+                </div>
+                <button onclick="adjustEstMinutes('${dayKey}', 1)" class="w-12 h-12 rounded-2xl bg-white hover:bg-amber-100 border-2 border-amber-400 text-amber-900 text-2xl font-black shadow">＋</button>
+              </div>
+            </div>
+
+            <button onclick="startMission('${dayKey}')" class="w-full py-4 rounded-2xl bg-slate-900 hover:bg-slate-800 text-amber-400 text-lg sm:text-xl font-black tracking-wider shadow-xl border-2 border-amber-400 transition">
+              🔍 開始破案
+            </button>
+          </div>
+        `;
+        return;
+      }
+
+      if (st.phase === "active") {
+        const idx = st.currentQIndex;
+        const qData = dayInfo.questions[idx];
+        const qSt = st.qStates[idx];
+        const allSolved = st.qStates.every((q) => q.status === "solved");
+
+        const navChipsHtml = dayInfo.questions.map((q, i) => {
+          const itemSt = st.qStates[i];
+          let badgeText = "待偵辦";
+          let badgeColor = "bg-slate-200 text-slate-700";
+          if (i === idx && itemSt.status !== "solved") {
+            badgeText = "偵查中";
+            badgeColor = "bg-amber-500 text-slate-950";
+          } else if (itemSt.status === "skipped") {
+            badgeText = "暫時略過";
+            badgeColor = "bg-orange-200 text-orange-900";
+          } else if (itemSt.status === "solved") {
+            badgeText = itemSt.isCorrect ? "已破案" : "需覆盤";
+            badgeColor = itemSt.isCorrect ? "bg-emerald-600 text-white" : "bg-rose-600 text-white";
+          }
+          const activeRing = i === idx ? "ring-4 ring-amber-400 scale-[1.03]" : "opacity-90 hover:opacity-100";
+          return `
+            <button onclick="jumpToQuestion('${dayKey}', ${i})" class="flex-1 min-w-[105px] p-2.5 rounded-2xl bg-slate-800 border border-slate-600 text-left transition ${activeRing}">
+              <div class="text-xs font-extrabold text-white">【第 ${i + 1} 案】</div>
+              <span class="inline-block mt-1 px-2 py-0.5 rounded-full text-[11px] font-bold ${badgeColor}">${badgeText}</span>
+            </button>
+          `;
+        }).join("");
+
+        let hintSectionHtml = "";
+        if (!qData.hasHints) {
+          hintSectionHtml = `
+            <div class="my-4 inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-slate-900 text-amber-300 border border-amber-500/50 text-xs sm:text-sm font-extrabold">
+              <span>★ 獨立破案關卡・不提供引導</span>
+            </div>
+          `;
+        } else {
+          const h1 = qSt.hintLevel >= 1;
+          const h2 = qSt.hintLevel >= 2;
+          hintSectionHtml = `
+            <div class="my-5 space-y-3">
+              <div class="flex flex-wrap gap-2.5">
+                <button onclick="unlockHint('${dayKey}', ${idx}, 1)" class="px-4 py-2.5 rounded-xl text-xs sm:text-sm font-extrabold border-2 transition ${h1 ? 'bg-amber-100 border-amber-500 text-amber-950' : 'bg-amber-500 hover:bg-amber-400 border-amber-600 text-slate-950 shadow'}">
+                  💡 線索 1（畫圖/圈關鍵詞） ${h1 ? '已解鎖' : '點擊查看'}
+                </button>
+                <button onclick="unlockHint('${dayKey}', ${idx}, 2)" class="px-4 py-2.5 rounded-xl text-xs sm:text-sm font-extrabold border-2 transition ${!h1 ? 'bg-slate-200 border-slate-300 text-slate-400 cursor-not-allowed' : h2 ? 'bg-sky-100 border-sky-500 text-sky-950' : 'bg-sky-600 hover:bg-sky-500 border-sky-700 text-white shadow'}">
+                  ${!h1 ? '🔒' : '🔑'} 線索 2（第一步列式） ${!h1 ? '需先解鎖線索1' : h2 ? '已解鎖' : '點擊查看'}
+                </button>
+              </div>
+              ${h1 ? `<div class="p-3.5 rounded-2xl bg-amber-50 border-l-4 border-amber-500 text-xs sm:text-sm text-amber-950"><strong>💡 線索 1：</strong>${qData.hint1}</div>` : ""}
+              ${h2 ? `<div class="p-3.5 rounded-2xl bg-sky-50 border-l-4 border-sky-500 text-xs sm:text-sm text-sky-950"><strong>🔑 線索 2：</strong>${qData.hint2}</div>` : ""}
+            </div>
+          `;
+        }
+
+        const optionsHtml = qData.options.map((opt) => {
+          const isSelected = qSt.selected === opt.key;
+          const isSolved = qSt.status === "solved";
+          let btnClass = "bg-white hover:bg-amber-50 border-slate-300 text-slate-800";
+          if (!isSolved) {
+            if (isSelected) btnClass = "bg-amber-100 border-amber-600 text-slate-950 ring-2 ring-amber-400";
+          } else {
+            if (opt.key === qData.answer) btnClass = "bg-emerald-100 border-emerald-600 text-emerald-950 font-extrabold";
+            else if (isSelected) btnClass = "bg-rose-100 border-rose-600 text-rose-950 line-through";
+            else btnClass = "bg-slate-100 border-slate-200 text-slate-400";
+          }
+          return `
+            <button onclick="selectOption('${dayKey}', ${idx}, '${opt.key}')" ${isSolved ? "disabled" : ""} class="w-full text-left p-4 rounded-2xl border-2 transition flex items-center gap-3.5 text-base sm:text-lg font-bold ${btnClass}">
+              <span class="w-9 h-9 rounded-xl flex items-center justify-center text-sm font-black shrink-0 ${isSelected ? 'bg-slate-900 text-amber-400' : 'bg-slate-200 text-slate-700'}">${opt.key}</span>
+              <span>${opt.text}</span>
+            </button>
+          `;
+        }).join("");
+
+        let explanationPanel = "";
+        if (qSt.status === "solved") {
+          explanationPanel = `
+            <div class="mt-6 rounded-2xl overflow-hidden border-2 ${qSt.isCorrect ? 'border-emerald-500 bg-emerald-50/70' : 'border-rose-500 bg-rose-50/70'}">
+              <div class="px-5 py-3 font-black text-base flex items-center justify-between ${qSt.isCorrect ? 'bg-emerald-600 text-white' : 'bg-rose-600 text-white'}">
+                <span>${qSt.isCorrect ? '🎉 偵辦成功！推理完全正確！' : `⚠️ 偵辦失誤！正確答案是（${qData.answer}）`}</span>
+                <span class="text-xs px-2.5 py-1 rounded-full bg-black/20">豬探長破案詳解</span>
+              </div>
+              <details open class="p-5 space-y-3 text-sm sm:text-base text-slate-800">
+                <summary class="font-extrabold text-slate-900 cursor-pointer">📂 點擊展開 / 收合【豬探長破案詳解】</summary>
+                <div class="pt-2 space-y-3">
+                  <div class="p-3.5 rounded-xl bg-white border border-slate-200">
+                    <div class="text-xs font-black text-amber-700">【核心觀念破譯】</div>
+                    <p class="mt-1">${qData.explanation.keyCondition}</p>
+                  </div>
+                  <div class="p-3.5 rounded-xl bg-white border border-slate-200">
+                    <div class="text-xs font-black text-sky-700">【破案算式推導】</div>
+                    <pre class="mt-1 whitespace-pre-wrap font-sans font-medium text-slate-900">${qData.explanation.formulaSteps}</pre>
+                  </div>
+                  <div class="p-3.5 rounded-xl bg-rose-50 border border-rose-200">
+                    <div class="text-xs font-black text-rose-700">【出題老師心機拆解】</div>
+                    <p class="mt-1 font-medium text-rose-950">${qData.explanation.trapWarning}</p>
+                  </div>
+                </div>
+              </details>
+            </div>
+          `;
+        }
+
+        container.innerHTML = `
+          <div class="flex gap-2 overflow-x-auto pb-2 mb-4 max-w-3xl mx-auto">${navChipsHtml}</div>
+          <div class="dossier-paper rounded-3xl p-5 sm:p-8 shadow-2xl border-2 border-slate-300 max-w-3xl mx-auto">
+            <div class="flex flex-wrap items-center justify-between gap-2 border-b-2 border-slate-200 pb-3">
+              <span class="px-3 py-1 rounded-xl bg-slate-900 text-amber-400 text-xs sm:text-sm font-black">第 ${idx + 1} 案 / 共 ${dayInfo.questions.length} 案</span>
+              <span class="text-xs sm:text-sm font-bold text-slate-500">考點：${qData.concept}</span>
+            </div>
+            <div class="mt-4 text-lg sm:text-xl font-bold text-slate-900 leading-relaxed">${qData.prompt}</div>
+            ${qData.svgDiagram || ""}
+            ${hintSectionHtml}
+            <div class="mt-4 space-y-3">${optionsHtml}</div>
+            <div class="mt-6 flex flex-col sm:flex-row gap-3">
+              ${qSt.status !== "solved" ? `
+                <button onclick="submitQuestion('${dayKey}', ${idx})" class="flex-1 py-3.5 px-5 rounded-2xl bg-emerald-600 hover:bg-emerald-500 text-white text-base sm:text-lg font-black shadow-lg">✅ 確認偵辦</button>
+                <button onclick="skipQuestion('${dayKey}', ${idx})" class="py-3.5 px-5 rounded-2xl bg-slate-200 hover:bg-slate-300 text-slate-800 text-sm sm:text-base font-extrabold">⚡ 戰術略過，先解下一案</button>
+              ` : !allSolved ? `
+                <button onclick="skipQuestion('${dayKey}', ${idx})" class="flex-1 py-3.5 px-5 rounded-2xl bg-slate-900 hover:bg-slate-800 text-amber-400 text-base sm:text-lg font-black shadow-lg">➡️ 前往下一道未完成案件</button>
+              ` : `
+                <button onclick="finishInitialRound('${dayKey}')" class="flex-1 py-4 px-5 rounded-2xl bg-amber-500 hover:bg-amber-400 text-slate-950 text-lg font-black shadow-xl border-2 border-amber-300">📊 全部案件已偵辦！查看初勘結案報告</button>
+              `}
+            </div>
+            ${explanationPanel}
+          </div>
+        `;
+        return;
+      }
+
+      if (st.phase === "summary") {
+        const totalQ = dayInfo.questions.length;
+        const burpeeAlert = st.distractCount > 5 ? `
+          <div class="my-4 p-4 rounded-2xl bg-rose-600 text-white font-black text-center text-base shadow-lg">
+            ⚠️ 分心達標！結案後需執行 10 下波比跳（離開視窗 ${st.distractCount} 次）
+          </div>
+        ` : "";
+        container.innerHTML = `
+          <div class="dossier-paper rounded-3xl p-6 sm:p-8 shadow-2xl border-4 border-amber-500 max-w-2xl mx-auto">
+            <div class="text-center border-b-2 border-slate-200 pb-4">
+              <span class="px-3 py-1 rounded-full bg-amber-500 text-slate-950 text-xs font-black">INITIAL REPORT・初勘結案報告</span>
+              <h2 class="text-2xl font-black text-slate-900 mt-2">${dayInfo.title}</h2>
+            </div>
+            ${burpeeAlert}
+            <div class="grid grid-cols-3 gap-3 my-5 text-center">
+              <div class="p-3.5 rounded-2xl bg-slate-100"><div class="text-xs text-slate-500 font-bold">初測得分</div><div class="text-2xl font-black text-slate-900 mt-1">${st.firstScore} / ${totalQ}</div></div>
+              <div class="p-3.5 rounded-2xl bg-slate-100"><div class="text-xs text-slate-500 font-bold">目前耗時</div><div class="text-2xl font-black text-amber-600 mt-1">${formatTime(st.elapsedSeconds)}</div></div>
+              <div class="p-3.5 rounded-2xl bg-slate-100"><div class="text-xs text-slate-500 font-bold">離開視窗</div><div class="text-2xl font-black ${st.distractCount > 5 ? 'text-rose-600' : 'text-emerald-600'} mt-1">${st.distractCount} 次</div></div>
+            </div>
+            <div class="space-y-2.5 my-5">
+              ${st.wrongIndices.map((idx) => `<div class="p-3 rounded-xl bg-rose-50 border border-rose-200 text-sm font-bold text-slate-900">第 ${idx + 1} 案：${dayInfo.questions[idx].concept}</div>`).join("")}
+            </div>
+            <button onclick="startRetryChallenge('${dayKey}')" class="w-full py-4 rounded-2xl bg-rose-600 hover:bg-rose-500 text-white text-lg font-black shadow-xl">🔄 進入錯題覆盤挑戰（二度重測）</button>
+          </div>
+        `;
+        return;
+      }
+
+      if (st.phase === "retry") {
+        const realIdx = st.retryQueue[st.retryPointer];
+        const qData = dayInfo.questions[realIdx];
+        const optionsHtml = qData.options.map((opt) => {
+          const isSelected = st.retrySelected === opt.key;
+          let btnClass = "bg-white hover:bg-rose-50 border-slate-300 text-slate-800";
+          if (!st.retryChecked) {
+            if (isSelected) btnClass = "bg-amber-100 border-amber-600 text-slate-950 ring-2 ring-amber-400";
+          } else {
+            if (opt.key === qData.answer) btnClass = "bg-emerald-100 border-emerald-600 text-emerald-950 font-extrabold";
+            else if (isSelected) btnClass = "bg-rose-100 border-rose-600 text-rose-950 line-through";
+            else btnClass = "bg-slate-100 border-slate-200 text-slate-400";
+          }
+          return `
+            <button onclick="selectRetryOption('${dayKey}', '${opt.key}')" ${st.retryChecked ? "disabled" : ""} class="w-full text-left p-4 rounded-2xl border-2 transition flex items-center gap-3.5 text-base font-bold ${btnClass}">
+              <span class="w-9 h-9 rounded-xl flex items-center justify-center text-sm font-black shrink-0 ${isSelected ? 'bg-slate-900 text-amber-400' : 'bg-slate-200 text-slate-700'}">${opt.key}</span>
+              <span>${opt.text}</span>
+            </button>
+          `;
+        }).join("");
+
+        container.innerHTML = `
+          <div class="dossier-paper rounded-3xl p-5 sm:p-8 shadow-2xl border-4 border-rose-500 max-w-3xl mx-auto">
+            <div class="flex items-center justify-between border-b-2 border-slate-200 pb-3">
+              <span class="px-3 py-1 rounded-xl bg-rose-600 text-white text-xs sm:text-sm font-black">🔄 錯題覆盤（第 ${st.retryPointer + 1} / ${st.retryQueue.length} 題）</span>
+              <span class="text-xs font-bold text-slate-600">原卷第 ${realIdx + 1} 案・無引導獨立驗證</span>
+            </div>
+            <div class="mt-4 text-lg font-bold text-slate-900">${qData.prompt}</div>
+            ${qData.svgDiagram || ""}
+            <div class="mt-5 space-y-3">${optionsHtml}</div>
+            <div class="mt-6">
+              ${!st.retryChecked ? `
+                <button onclick="submitRetryQuestion('${dayKey}')" class="w-full py-4 rounded-2xl bg-slate-900 text-amber-400 text-lg font-black shadow-lg">✅ 確認覆盤答案</button>
+              ` : `
+                <div class="p-4 rounded-2xl mb-4 ${st.retrySelected === qData.answer ? 'bg-emerald-100 border-2 border-emerald-500 text-emerald-950' : 'bg-rose-100 border-2 border-rose-500 text-rose-950'}">
+                  <div class="font-black">${st.retrySelected === qData.answer ? '🎉 覆盤成功，觀念打通！' : `⚠️ 正確答案是（${qData.answer}）`}</div>
+                  <pre class="mt-2 whitespace-pre-wrap font-sans text-sm">${qData.explanation.formulaSteps}</pre>
+                </div>
+                <button onclick="nextRetryOrFinal('${dayKey}')" class="w-full py-4 rounded-2xl bg-amber-500 text-slate-950 text-lg font-black shadow-xl">
+                  ${st.retryPointer + 1 < st.retryQueue.length ? '➡️ 繼續下一題錯題覆盤' : '🏆 完成覆盤！生成最終破案戰報'}
+                </button>
+              `}
+            </div>
+          </div>
+        `;
+        return;
+      }
+
+      if (st.phase === "final") {
+        const totalQ = dayInfo.questions.length;
+        const burpeeAlert = st.distractCount > 5 ? `
+          <div class="my-4 p-4 rounded-2xl bg-rose-600 text-white font-black text-center text-base shadow-lg">
+            ⚠️ 分心達標！結案後需執行 10 下波比跳（離開視窗累計 ${st.distractCount} 次）
+          </div>
+        ` : `
+          <div class="my-4 p-3.5 rounded-2xl bg-emerald-100 border border-emerald-400 text-emerald-950 font-bold text-center text-sm">
+            🌟 專注力表現優異！離開視窗僅 ${st.distractCount} 次，無需體能加罰！
+          </div>
+        `;
+        container.innerHTML = `
+          <div class="dossier-paper rounded-3xl p-6 sm:p-8 shadow-2xl border-4 border-emerald-500 max-w-2xl mx-auto">
+            <div class="text-center border-b-2 border-slate-200 pb-4">
+              <div class="text-4xl mb-2">🏆</div>
+              <span class="px-3 py-1 rounded-full bg-emerald-600 text-white text-xs font-black">CASE CLOSED・正式結案</span>
+              <h2 class="text-2xl font-black text-slate-900 mt-2">${dayInfo.title}・破案戰績報告</h2>
+            </div>
+            ${st.syncState === "success" ? `
+            <div class="mt-4 p-4 rounded-2xl bg-emerald-50 border-2 border-emerald-500 text-emerald-950 font-black text-center text-sm sm:text-base">
+              ${st.syncDuplicate ? "✅ 已同步（後台已有同一筆，未重複記錄），數學互動已自動勾選" : "✅ 已同步到戰情表，數學互動已自動勾選"}
+            </div>` : st.syncState === "failed" ? `
+            <div class="mt-4 p-4 rounded-2xl bg-rose-50 border-2 border-rose-500 text-rose-900 font-black text-center text-sm sm:text-base">
+              ❌ 同步失敗：${st.syncError || "連線異常"}（尚未寫入戰情表，也還沒自動勾選）
+              <button onclick="retrySyncReport('${dayKey}')" class="mt-3 block w-full py-3 px-5 rounded-2xl bg-rose-600 hover:bg-rose-500 text-white text-base font-black shadow-lg">🔄 重新同步</button>
+            </div>` : `
+            <div class="mt-4 p-4 rounded-2xl bg-sky-50 border-2 border-sky-400 text-sky-950 font-black text-center text-sm sm:text-base">
+              ⏳ 正在同步戰報到戰情表…
+            </div>`}
+            ${burpeeAlert}
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 my-5 text-center">
+              <div class="p-3 rounded-2xl bg-white border border-slate-200"><div class="text-xs text-slate-500 font-bold">預估 / 實耗</div><div class="text-base font-black text-slate-900 mt-1">${st.estMinutes}分 / ${formatTime(st.elapsedSeconds)}</div></div>
+              <div class="p-3 rounded-2xl bg-white border border-slate-200"><div class="text-xs text-slate-500 font-bold">初測答對</div><div class="text-xl font-black text-sky-700 mt-1">${st.firstScore} / ${totalQ}</div></div>
+              <div class="p-3 rounded-2xl bg-white border border-slate-200"><div class="text-xs text-slate-500 font-bold">覆盤總答對</div><div class="text-xl font-black text-emerald-600 mt-1">${st.retryScore} / ${totalQ}</div></div>
+              <div class="p-3 rounded-2xl bg-white border border-slate-200"><div class="text-xs text-slate-500 font-bold">離開視窗</div><div class="text-xl font-black ${st.distractCount > 5 ? 'text-rose-600' : 'text-slate-800'} mt-1">${st.distractCount} 次</div></div>
+            </div>
+            <button onclick="copyBattleSummary('${dayKey}')" class="w-full py-4 rounded-2xl bg-slate-900 hover:bg-slate-800 text-amber-400 text-base sm:text-lg font-black shadow-xl border-2 border-amber-400 transition">
+              📋 複製本週戰情壓縮檔（150字內純文字摘要）
+            </button>
+          </div>
+        `;
+      }
+    }
+
+    window.addEventListener("DOMContentLoaded", () => {
+      switchDayTab("mon");
+    });
+  </script>
+</body>
+</html>
